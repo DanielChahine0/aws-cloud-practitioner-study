@@ -1,5 +1,6 @@
 # Publishes the site to GitHub Pages on every push to master, once the full gate passes.
 # macOS, because the visual baselines in tests/e2e/__screenshots__ were drawn with macOS fonts.
+# The region is set to en_CA, because native date inputs follow it and the baselines show YYYY-MM-DD.
 name: Deploy to GitHub Pages
 
 on:
@@ -30,6 +31,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install chromium webkit
+      - run: defaults write -g AppleLocale en_CA
       - run: pnpm verify
       - if: failure()
         uses: actions/upload-artifact@v4
