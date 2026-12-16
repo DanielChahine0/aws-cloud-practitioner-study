@@ -1,0 +1,18 @@
+# The accounts API of CCP Study: a Cloudflare Worker with one D1 database, both on Cloudflare's free plan.
+# Setup and deploy steps are in the README, under Accounts.
+name = "ccp-study-api"
+main = "src/index.ts"
+compatibility_date = "2026-06-01"
+workers_dev = true
+
+[vars]
+# Usernames that may open #/admin, comma-separated.
+ADMINS = "dani"
+# Pages that may call the API: the GitHub Pages site, plus `pnpm dev` and `pnpm preview` for local work.
+ORIGINS = "https://danielchahine0.github.io,http://localhost:5173,http://localhost:4173"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ccp-study"
+# `wrangler d1 create ccp-study` prints this id; paste it here before the first deploy.
+database_id = "1387dbdb-9cb5-4582-853b-43d1219a3c8e"
