@@ -1,8 +1,8 @@
-import { expect, type Page, test } from '@playwright/test';
 import type { NewEvent } from '../../schemas/events.ts';
 import { ENGINE_VERSION } from '../../src/engine/replay.ts';
 import { KV_KEYS } from '../../src/store/kv.ts';
 import { timelineOf } from '../fixtures/events.ts';
+import { expect, type Page, test } from './fixtures.ts';
 import {
   expectNoAxeViolations,
   expectNoSidewaysScroll,

@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '../e2e/fixtures.ts';
 import { failOnPageProblems } from '../e2e/helpers.ts';
 import { at, DAY1, incidentTitle, readModule2 } from '../e2e/incident-helpers.ts';
 

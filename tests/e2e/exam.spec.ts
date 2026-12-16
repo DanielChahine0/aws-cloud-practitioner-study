@@ -1,4 +1,3 @@
-import { expect, type Page, test } from '@playwright/test';
 import { timelineOf } from '../fixtures/events.ts';
 import { E2E_NOW } from '../fixtures/ready-module.ts';
 import {
@@ -11,6 +10,7 @@ import {
   startBoss,
   useSyntheticExam,
 } from './exam-helpers.ts';
+import { expect, type Page, test } from './fixtures.ts';
 import {
   expectNoAxeViolations,
   expectNoSidewaysScroll,

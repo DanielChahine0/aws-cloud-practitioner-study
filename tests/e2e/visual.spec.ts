@@ -5,7 +5,6 @@
  * `crypto.getRandomValues` are fixed, so session seeds, option order and every date repeat on each run.
  */
 import { fileURLToPath } from 'node:url';
-import { expect, type Page, test } from '@playwright/test';
 import type { ContentIndex, ModuleChunk, ModuleMeta } from '../../schemas/chunks.ts';
 import { buildContent } from '../../scripts/content/build.ts';
 import { loadContext } from '../../scripts/content/lib/context.ts';
@@ -14,6 +13,7 @@ import { KV_KEYS } from '../../src/store/kv.ts';
 import { syntheticExam } from '../fixtures/exam-e2e.ts';
 import { E2E_NOW, readyModuleEvents } from '../fixtures/ready-module.ts';
 import { HOME_TITLE } from './exam-helpers.ts';
+import { expect, type Page, test } from './fixtures.ts';
 import { failOnPageProblems, h1, seedEvents, seedKv } from './helpers.ts';
 
 const FIXTURE_ROOT = fileURLToPath(new URL('../fixtures/content-root/', import.meta.url));
@@ -162,6 +162,12 @@ test('a lesson with an update line', async ({ page }) => {
   await expect(page.locator('li.update').first()).toBeVisible();
   await page.locator('li.update').first().scrollIntoViewIfNeeded();
   await expectShot(page, 'lesson-update.png');
+});
+
+test('Profile', async ({ page }) => {
+  await page.goto('/#/profile');
+  await expect(page.getByRole('heading', { level: 2, name: 'Settings' })).toBeVisible();
+  await expectShot(page, 'profile.png');
 });
 
 test('a Sort lab', async ({ page }) => {

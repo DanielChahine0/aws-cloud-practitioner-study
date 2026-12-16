@@ -1,9 +1,9 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
 import { ENGINE_VERSION } from '../../src/engine/replay.ts';
 import { KV_KEYS } from '../../src/store/kv.ts';
 import { PLACE_SOLUTION } from '../fixtures/lab-place.ts';
 import { E2E_NOW } from '../fixtures/ready-module.ts';
 import { HOME_TITLE } from './exam-helpers.ts';
+import { expect, type Locator, type Page, test } from './fixtures.ts';
 import { expectNoAxeViolations, expectNoSidewaysScroll, failOnPageProblems, h1, seedKv } from './helpers.ts';
 import {
   labDoneCount,

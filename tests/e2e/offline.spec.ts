@@ -1,10 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expect, type Page, test } from '@playwright/test';
 import { parse } from 'yaml';
 import type { NewEvent } from '../../schemas/events.ts';
 import { eventsOf, timelineOf } from '../fixtures/events.ts';
+import { expect, type Page, test } from './fixtures.ts';
 import { failOnPageProblems, h1, seedEvents } from './helpers.ts';
 import { labDoneCount } from './lab-helpers.ts';
 import { chunkFor } from './questions.ts';

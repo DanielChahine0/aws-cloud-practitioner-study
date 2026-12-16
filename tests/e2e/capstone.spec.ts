@@ -1,5 +1,4 @@
 import { readFile } from 'node:fs/promises';
-import { expect, type Locator, type Page, test } from '@playwright/test';
 import type { NewEvent } from '../../schemas/events.ts';
 import { emDashLines, multiSentenceLines } from '../../scripts/content/lib/text.ts';
 import { ENGINE_VERSION } from '../../src/engine/replay.ts';
@@ -7,6 +6,7 @@ import { KV_KEYS } from '../../src/store/kv.ts';
 import { timelineOf } from '../fixtures/events.ts';
 import { E2E_NOW } from '../fixtures/ready-module.ts';
 import { HOME_TITLE } from './exam-helpers.ts';
+import { expect, type Locator, type Page, test } from './fixtures.ts';
 import {
   expectNoAxeViolations,
   expectNoSidewaysScroll,
@@ -227,12 +227,15 @@ test('a decision is written, self-graded, revealed, ticked, graded once and expo
   await page.keyboard.press('Escape');
   await expect(h1(page, SYNTHETIC_PROJECT_TITLE)).toBeVisible();
   await expect(card(page)).toContainText('Final 9/12, drift +2');
+  // `g p` goes to Profile, which shows the drift, and `g c` comes back to the capstone.
   await page.keyboard.press('g');
   await page.keyboard.press('p');
-  const sheet = page.getByRole('dialog', { name: 'Progress' });
-  await expect(sheet).toContainText('Capstone drift: +2 over 1 decision (final minus self).');
-  await page.keyboard.press('Escape');
-  await expect(sheet).toHaveCount(0);
+  await expect(page.locator('.drift-line')).toHaveText(
+    'Capstone drift: +2 over 1 decision (final minus self).',
+  );
+  await page.keyboard.press('g');
+  await page.keyboard.press('c');
+  await expect(h1(page, SYNTHETIC_PROJECT_TITLE)).toBeVisible();
 
   await tabTo(page, page.getByRole('button', { name: 'Export the plan', exact: true }), tab);
   const [download] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);

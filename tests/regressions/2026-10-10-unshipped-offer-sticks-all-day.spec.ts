@@ -1,7 +1,7 @@
-import { expect, test } from '@playwright/test';
 import { ENGINE_VERSION } from '../../src/engine/replay.ts';
 import { KV_KEYS } from '../../src/store/kv.ts';
 import { HOME_TITLE } from '../e2e/exam-helpers.ts';
+import { expect, test } from '../e2e/fixtures.ts';
 import { failOnPageProblems, h1, seedEvents, seedKv } from '../e2e/helpers.ts';
 import { at, DAY1, expectedOn, useSyntheticIncidents } from '../e2e/incident-helpers.ts';
 import { lessonsOf } from '../e2e/questions.ts';

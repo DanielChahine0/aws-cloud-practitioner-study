@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../e2e/fixtures.ts';
 import { failOnPageProblems, seedEvents } from '../e2e/helpers.ts';
 import { eventsOf } from '../fixtures/events.ts';
 
@@ -13,5 +13,5 @@ test('the rank button name starts with the plan name the bar shows at each width
   const visible = test.info().project.name === 'webkit-mobile' ? 'Business+' : 'Business Support+';
   const button = page.locator('button.topbar-rank');
   await expect(button.getByText(visible, { exact: true })).toBeVisible();
-  await expect(button).toHaveAccessibleName(`${visible} rank, open Progress`);
+  await expect(button).toHaveAccessibleName(`${visible} rank, open Profile`);
 });

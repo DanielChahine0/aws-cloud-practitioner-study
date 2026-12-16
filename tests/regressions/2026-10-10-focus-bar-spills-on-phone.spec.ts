@@ -1,5 +1,5 @@
-import { expect, type Page, test } from '@playwright/test';
 import { readyModule, useSyntheticExam } from '../e2e/exam-helpers.ts';
+import { expect, type Page, test } from '../e2e/fixtures.ts';
 import { failOnPageProblems } from '../e2e/helpers.ts';
 import { E2E_NOW } from '../fixtures/ready-module.ts';
 

@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises';
-import { expect, type Page, test } from '@playwright/test';
 import type { QuestionView } from '../../schemas/chunks.ts';
 import { findEvidence } from '../../src/app/evidence.ts';
+import { freshSyncState } from '../../src/app/sync-plan.ts';
 import { adrKey, KV_KEYS } from '../../src/store/kv.ts';
+import { expect, type Page, test } from './fixtures.ts';
 import { expectNoAxeViolations, expectNoSidewaysScroll, failOnPageProblems, h1, seedKv } from './helpers.ts';
 import { readKv } from './project-helpers.ts';
 import { chunkFor, finishByClicking, lessonsOf, pickRight, pickWrong, shown } from './questions.ts';
@@ -300,7 +301,7 @@ const PHASE_6_KV: Readonly<Record<string, unknown>> = {
   },
 };
 
-test('a backup exports, survives a wiped browser and imports once', async ({ page }) => {
+test('a backup exports, survives a wiped browser and imports once', async ({ page, api }) => {
   const questions = await startLambdaCheck(page);
   await page.locator('#stem').focus();
   await page.keyboard.press('!');
@@ -314,16 +315,18 @@ test('a backup exports, survives a wiped browser and imports once', async ({ pag
   const row = page.locator('a.row[href="#/m/03/l/aws-lambda"]');
   await expect(row).toContainText('Read');
   const marks = (await row.locator('.row-marks').textContent()) ?? '';
+  // `g p` goes to Profile, whose head counts the answers, the lessons read and the streak.
   await page.locator('h1').click();
   await page.keyboard.press('g');
   await page.keyboard.press('p');
-  const sheet = page.getByRole('dialog', { name: 'Progress' });
-  await expect(sheet).toBeVisible();
-  const summary = await sheet.locator('.progress-summary').innerText();
-  expect(summary).toMatch(/^\d+ answers?, 1 lesson read$/);
+  const profile = page.locator('main');
+  await expect(profile.getByRole('heading', { level: 2, name: 'Settings' })).toBeVisible();
+  const stats = profile.locator('.profile-stats');
+  await expect(stats.locator('div').nth(1)).toHaveText(/^lesson read\s*1$/);
+  const counts = (await stats.textContent()) ?? '';
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    sheet.getByRole('button', { name: 'Export a backup' }).click(),
+    profile.getByRole('button', { name: 'Export a backup' }).click(),
   ]);
   expect(download.suggestedFilename()).toMatch(/^ccp-study-backup-\d{4}-\d{2}-\d{2}\.json$/);
   const file = await download.path();
@@ -334,34 +337,42 @@ test('a backup exports, survives a wiped browser and imports once', async ({ pag
   expect(backup.format).toBe('ccp-study-backup');
   expect(backup.events.some((e) => e.t === 'flag')).toBe(true);
   const count = backup.events.length;
-  await expect(sheet).toContainText('Last backup');
+  await expect(profile).toContainText('Last backup');
 
+  // A wiped browser on an account the server holds nothing for, so the backup is the only copy of the progress; a
+  // wiped browser on the same account gets it back from the server (accounts.spec.ts).
+  const fresh = await api.signup('fresh');
   await page.evaluate(
-    () =>
+    ({ session, sync }) =>
       new Promise<void>((resolve, reject) => {
+        localStorage.setItem('ccp-session', session);
+        localStorage.setItem('ccp-sync', sync);
         const request = indexedDB.deleteDatabase('ccp-study');
         request.onsuccess = () => resolve();
         request.onerror = () => reject(request.error);
       }),
+    {
+      session: JSON.stringify({ user: fresh.user, token: fresh.token, admin: fresh.admin }),
+      sync: JSON.stringify(freshSyncState(fresh.user, fresh.epoch)),
+    },
   );
   await page.goto('/');
   await page.reload();
-  await expect(page.locator('.home-line')).toContainText('Progress lives in this browser.');
-  await page.getByRole('button', { name: 'Import a backup' }).click();
-  await expect(sheet).toBeVisible();
-  await sheet.getByLabel('Import a backup').setInputFiles(file);
-  await expect(sheet.locator('.import-preview')).toContainText(`${count} events from`);
-  await expect(sheet.locator('.import-preview')).toContainText('this browser has 0');
-  await expect(sheet.getByRole('button', { name: 'Merge' })).toBeFocused();
-  await sheet.getByRole('button', { name: 'Merge' }).click();
-  await expect(sheet.getByRole('status')).toHaveText(`Imported. ${count} new events.`);
-  await expect(sheet.locator('.progress-summary')).toHaveText(summary);
+  await expect(page.locator('.home-line')).toContainText('Progress saves to your account.');
+  await page.getByRole('link', { name: 'Import a backup' }).click();
+  await expect(profile.getByRole('heading', { level: 2, name: 'Settings' })).toBeVisible();
+  await profile.getByLabel('Import a backup').setInputFiles(file);
+  await expect(profile.locator('.import-preview')).toContainText(`${count} events from`);
+  await expect(profile.locator('.import-preview')).toContainText('this browser has 0');
+  await expect(profile.getByRole('button', { name: 'Merge' })).toBeFocused();
+  await profile.getByRole('button', { name: 'Merge' }).click();
+  await expect(profile.locator('.import-done')).toHaveText(`Imported. ${count} new events.`);
+  await expect(stats).toHaveText(counts);
   expect(await readKv(page, Object.keys(PHASE_6_KV))).toEqual(PHASE_6_KV);
 
-  await sheet.getByLabel('Import a backup').setInputFiles(file);
-  await sheet.getByRole('button', { name: 'Merge' }).click();
-  await expect(sheet.getByRole('status')).toHaveText('Imported. 0 new events.');
-  await sheet.getByRole('button', { name: 'Close' }).click();
+  await profile.getByLabel('Import a backup').setInputFiles(file);
+  await profile.getByRole('button', { name: 'Merge' }).click();
+  await expect(profile.locator('.import-done')).toHaveText('Imported. 0 new events.');
   await page.goto('/#/m/03');
   await expect(row.locator('.row-marks')).toHaveText(marks);
 });
@@ -414,10 +425,10 @@ test.describe('accessibility and layout', () => {
     await expectNoAxeViolations(page);
   });
 
-  test('Progress with the import preview open has no axe violations', async ({ page }) => {
+  test('Profile with the import preview open has no axe violations', async ({ page }) => {
     await page.goto('/');
     await page.locator('button.topbar-rank').click();
-    const sheet = page.getByRole('dialog', { name: 'Progress' });
+    const profile = page.locator('main');
     const backup = {
       format: 'ccp-study-backup',
       schemaVersion: 1,
@@ -436,12 +447,12 @@ test.describe('accessibility and layout', () => {
       ],
       kv: {},
     };
-    await sheet.getByLabel('Import a backup').setInputFiles({
+    await profile.getByLabel('Import a backup').setInputFiles({
       name: 'backup.json',
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(backup)),
     });
-    await expect(sheet.locator('.import-preview')).toContainText('1 event from Oct 9 to Oct 9');
+    await expect(profile.locator('.import-preview')).toContainText('1 event from Oct 9 to Oct 9');
     await expectNoAxeViolations(page);
   });
 

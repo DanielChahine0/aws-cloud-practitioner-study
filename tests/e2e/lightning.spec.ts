@@ -1,4 +1,3 @@
-import { expect, type Page, test } from '@playwright/test';
 import type { QuestionView } from '../../schemas/chunks.ts';
 import type { NewEvent } from '../../schemas/events.ts';
 import { ENGINE_VERSION } from '../../src/engine/replay.ts';
@@ -6,7 +5,10 @@ import { KV_KEYS } from '../../src/store/kv.ts';
 import { timelineOf } from '../fixtures/events.ts';
 import { answerOf, startOf, submitOf } from '../fixtures/memory.ts';
 import { HOME_TITLE } from './exam-helpers.ts';
+import { expect, type Page, test } from './fixtures.ts';
 import {
+  dueControl,
+  dueName,
   expectNoAxeViolations,
   expectNoSidewaysScroll,
   failOnPageProblems,
@@ -29,9 +31,6 @@ test.use({ timezoneId: 'UTC' });
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: new Date(NOW) });
 });
-
-/** The top bar's review button, which shows only while something is due. */
-const dueButton = (page: Page) => page.getByRole('button', { name: /^\d+ due: / });
 
 /**
  * Seeds a log in which 24 concepts of Modules 1 to 3 are settled (stability of at least 3 days) and none is due
@@ -97,7 +96,7 @@ async function startAndMissOne(page: Page, questions: readonly QuestionView[]): 
 
 test('a lightning round runs 90 seconds, shows a summary and sends a miss to review', async ({ page }) => {
   const questions = await seedSettled(page);
-  await expect(dueButton(page)).toHaveCount(0);
+  await expect(dueControl(page)).toHaveCount(0);
   await startAndMissOne(page, questions);
   await expect(page.getByRole('timer')).toHaveText(/^1:[0-2]\d$/);
   await page.clock.fastForward('01:30');
@@ -108,7 +107,7 @@ test('a lightning round runs 90 seconds, shows a summary and sends a miss to rev
   await expect(summary.locator('.verdict')).toHaveText('Incorrect');
   await expect(summary.locator('.tag.ok')).toContainText('Correct answer: ');
   await page.getByRole('link', { name: 'Back to Home', exact: true }).click();
-  await expect(dueButton(page)).toHaveAccessibleName('1 due: 1 concept, start a review');
+  await expect(dueControl(page)).toHaveAccessibleName(dueName(page, 1));
 });
 
 test('a round left mid-way is settled on the next app start after its deadline', async ({ page }) => {
@@ -118,7 +117,7 @@ test('a round left mid-way is settled on the next app start after its deadline',
   await page.clock.fastForward('02:00');
   await page.goto('/');
   await expect(h1(page, HOME_TITLE)).toBeVisible();
-  await expect(dueButton(page)).toHaveAccessibleName('1 due: 1 concept, start a review');
+  await expect(dueControl(page)).toHaveAccessibleName(dueName(page, 1));
   await page.goto('/#/s/lightning');
   await expect(page.getByRole('button', { name: 'Start the round', exact: true })).toBeVisible();
 });

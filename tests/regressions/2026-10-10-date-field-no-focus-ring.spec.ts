@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
 import { readyModule, useSyntheticExam } from '../e2e/exam-helpers.ts';
+import { expect, test } from '../e2e/fixtures.ts';
 import { failOnPageProblems } from '../e2e/helpers.ts';
 import { E2E_NOW } from '../fixtures/ready-module.ts';
 
@@ -11,7 +11,7 @@ test('every keyboard stop in the exam date field shows a focus ring', async ({ p
   await page.clock.install({ time: new Date(E2E_NOW) });
   await readyModule(page, 3);
   await page.locator('button.topbar-rank').click();
-  const input = page.locator('dialog.sheet .date-field input[type="date"]');
+  const input = page.locator('main .date-field input[type="date"]');
   await expect(input).toBeVisible();
   await input.focus();
   let stops = 0;

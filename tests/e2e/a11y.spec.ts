@@ -3,7 +3,7 @@
  * with zero violations and checked for sideways scroll in both projects, then the phone rules at 360 px.
  * `VIEWS` is keyed by `Route['kind']`, so a new route kind fails the typecheck until it has a view here.
  */
-import { expect, type Locator, type Page, test } from '@playwright/test';
+
 import type { NewEvent } from '../../schemas/events.ts';
 import type { Route } from '../../src/app/router.ts';
 import type { MissionStep } from '../../src/engine/missions.ts';
@@ -12,6 +12,7 @@ import { adrKey, KV_KEYS } from '../../src/store/kv.ts';
 import { timelineOf } from '../fixtures/events.ts';
 import { E2E_NOW } from '../fixtures/ready-module.ts';
 import { HOME_TITLE, readyModule, useSyntheticExam } from './exam-helpers.ts';
+import { expect, type FakeApi, type Locator, type Page, test } from './fixtures.ts';
 import {
   expectNoAxeViolations,
   expectNoSidewaysScroll,
@@ -47,7 +48,7 @@ failOnPageProblems();
 interface View {
   name: string;
   /** Seeds what the view needs and opens it; the page clock is already installed. */
-  open: (page: Page) => Promise<void>;
+  open: (page: Page, api: FakeApi) => Promise<void>;
   /** A locator that shows once the view has settled. */
   ready: (page: Page) => Locator;
   /** The clock for this view, when it is not `E2E_NOW`. */
@@ -494,6 +495,46 @@ const VIEWS: Record<Route['kind'], readonly View[]> = {
       live: true,
     },
   ],
+  profile: [
+    {
+      name: 'Profile on the first run',
+      open: (p) => visit(p, '/#/profile'),
+      ready: (p) => p.getByRole('heading', { level: 2, name: 'Settings' }),
+    },
+    {
+      name: 'Profile with the Account section and the capstone drift line',
+      now: DECISION_DAY,
+      open: async (p) => {
+        await seed(p, [
+          [iso(DECISION_MS - 2 * HOUR_MS), { t: 'decision', module: 3, stage: 'self', scores: [2, 2, 1, 1] }],
+          [
+            iso(DECISION_MS - HOUR_MS),
+            { t: 'decision', module: 3, stage: 'final', scores: [2, 2, 2, 1], keyPoints: [] },
+          ],
+        ]);
+        await p.keyboard.press('g');
+        await p.keyboard.press('p');
+      },
+      ready: (p) => p.getByText(/^Capstone drift: \+1 over 1 decision/),
+    },
+  ],
+  admin: [
+    {
+      name: 'the users table with two users, and Set a PIN',
+      open: async (p, api) => {
+        const sam = await api.signup('sam');
+        await api.push(
+          sam,
+          timelineOf([
+            [iso(NOW_MS - 2 * DAY_MS), { t: 'lesson.done', note: 'm01/what-is-cloud-computing' }],
+            [iso(NOW_MS - DAY_MS), { t: 'lesson.done', note: 'm03/aws-lambda' }],
+          ]),
+        );
+        await visit(p, '/#/admin');
+      },
+      ready: (p) => p.getByRole('row', { name: /^sam/ }),
+    },
+  ],
   'not-found': [
     {
       name: 'the not-found screen',
@@ -506,9 +547,9 @@ const VIEWS: Record<Route['kind'], readonly View[]> = {
 test.describe('every screen has no axe violations and no sideways scroll', () => {
   for (const [kind, views] of Object.entries(VIEWS)) {
     for (const view of views) {
-      test(`${kind}: ${view.name}`, async ({ page }) => {
+      test(`${kind}: ${view.name}`, async ({ page, api }) => {
         await page.clock.install({ time: new Date(view.now ?? E2E_NOW) });
-        await view.open(page);
+        await view.open(page, api);
         await expect(view.ready(page)).toBeVisible();
         if (view.live === true)
           await expect(page.locator('main [aria-live="polite"]').first()).toBeAttached();
@@ -519,20 +560,22 @@ test.describe('every screen has no axe violations and no sideways scroll', () =>
   }
 });
 
-test('Progress with the capstone drift line has no axe violations', async ({ page }) => {
-  await page.clock.install({ time: new Date(DECISION_DAY) });
-  await seed(page, [
-    [iso(DECISION_MS - 2 * HOUR_MS), { t: 'decision', module: 3, stage: 'self', scores: [2, 2, 1, 1] }],
-    [
-      iso(DECISION_MS - HOUR_MS),
-      { t: 'decision', module: 3, stage: 'final', scores: [2, 2, 2, 1], keyPoints: [] },
-    ],
-  ]);
-  await page.keyboard.press('g');
-  await page.keyboard.press('p');
-  await expect(page.getByText(/^Capstone drift: \+1 over 1 decision/)).toBeVisible();
-  await expectNoAxeViolations(page);
-  await expectNoSidewaysScroll(page);
+test.describe('logged out', () => {
+  test.use({ signedIn: false });
+
+  test('the login screen, and its problem line, have no axe violations and no sideways scroll', async ({
+    page,
+  }) => {
+    await page.clock.install({ time: new Date(E2E_NOW) });
+    await visit(page, '/');
+    await expect(h1(page, 'CCP Study')).toBeVisible();
+    await expectNoAxeViolations(page);
+    await expectNoSidewaysScroll(page);
+    await page.getByLabel('Username').fill('ab');
+    await page.getByRole('button', { name: 'Log in', exact: true }).click();
+    await expect(page.getByRole('alert')).toHaveText('A username is 3 to 20 letters, digits, - or _');
+    await expectNoAxeViolations(page);
+  });
 });
 
 test.describe('the phone layout at 360 px', () => {

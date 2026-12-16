@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
 import type { QuestionView } from '../../schemas/chunks.ts';
 import { SURE_HINT } from '../../src/engine/bets.ts';
+import { expect, test } from './fixtures.ts';
 import { expectNoAxeViolations, expectNoSidewaysScroll, failOnPageProblems, h1 } from './helpers.ts';
 import {
   at,

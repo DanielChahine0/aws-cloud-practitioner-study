@@ -1,8 +1,8 @@
-import { expect, type Page, test } from '@playwright/test';
 import type { StudyEvent } from '../../schemas/events.ts';
 import { SCHEMA_VERSION } from '../../schemas/version.ts';
 import { DB_NAME, STORES } from '../../src/store/idb.ts';
 import { useSyntheticExam } from '../e2e/exam-helpers.ts';
+import { expect, type Page, test } from '../e2e/fixtures.ts';
 import { failOnPageProblems } from '../e2e/helpers.ts';
 import { E2E_NOW } from '../fixtures/ready-module.ts';
 

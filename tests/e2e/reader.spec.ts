@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from './fixtures.ts';
 import { expectNoAxeViolations, failOnPageProblems, h1 } from './helpers.ts';
 
 const HOME_TITLE = 'AWS Cloud Practitioner Essentials';

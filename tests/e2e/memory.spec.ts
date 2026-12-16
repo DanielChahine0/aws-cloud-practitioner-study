@@ -1,12 +1,15 @@
-import { expect, type Page, test } from '@playwright/test';
 import type { QuestionView } from '../../schemas/chunks.ts';
 import type { NewEvent, StudyEvent } from '../../schemas/events.ts';
 import { timelineOf } from '../fixtures/events.ts';
+import { expect, type Page, test } from './fixtures.ts';
 import {
+  dueControl,
+  dueName,
   expectNoAxeViolations,
   expectNoSidewaysScroll,
   failOnPageProblems,
   h1,
+  openProfile,
   seedEvents,
 } from './helpers.ts';
 import { chunkFor, lessonsOf, pickRight, pickWrong, shown } from './questions.ts';
@@ -113,7 +116,7 @@ test('the first run shows the first lesson as Next, 13 hexes not started and the
   for (const hex of await hexes.all()) {
     await expect(hex).toHaveAttribute('aria-label', /^Module \d+ .+, mastery 0, not started$/);
   }
-  await expect(page.locator('.home-line')).toContainText('Progress lives in this browser.');
+  await expect(page.locator('.home-line')).toContainText('Progress saves to your account.');
   await expectNoSidewaysScroll(page);
   await expectNoAxeViolations(page);
 });
@@ -149,7 +152,7 @@ test('a wrong answer comes back the next day as a review with a relearn step, an
   const questions = await chunkFor(page, 3);
   await goToDay2(page);
 
-  await expect(page.getByRole('button', { name: '1 due: 1 concept, start a review' })).toBeVisible();
+  await expect(dueControl(page)).toHaveAccessibleName(dueName(page, 1));
   await expect(nextLink(page)).toContainText('Review 1 concept');
   await expectNoSidewaysScroll(page);
   await expectNoAxeViolations(page);
@@ -179,7 +182,7 @@ test('a wrong answer comes back the next day as a review with a relearn step, an
   await expect(page.locator('.end-line')).toContainText('0/1 · +5 XP');
   await expect(page.getByText('Done for now.')).toBeVisible();
   await page.getByRole('link', { name: 'Back to Home' }).click();
-  await expect(page.getByRole('button', { name: '2d streak: 2 days, open Progress' })).toContainText('2d');
+  await expect(page.getByRole('button', { name: '2d streak: 2 days, open Profile' })).toContainText('2d');
   await expectNoAxeViolations(page);
 });
 
@@ -215,12 +218,9 @@ test.describe('the exam date question', () => {
     await expect(nextLink(page)).toBeVisible();
     await expect(question).toBeHidden();
 
-    await page.locator('h1').click();
-    await page.keyboard.press('g');
-    await page.keyboard.press('p');
-    const sheet = page.getByRole('dialog', { name: 'Progress' });
-    await expect(sheet.getByRole('heading', { name: 'Exam date' })).toBeVisible();
-    await expect(sheet.getByLabel('Exam date')).toHaveValue('2026-11-14');
+    const profile = await openProfile(page);
+    await expect(profile.getByRole('heading', { name: 'Exam date' })).toBeVisible();
+    await expect(profile.getByLabel('Exam date')).toHaveValue('2026-11-14');
     await expectNoAxeViolations(page);
   });
 
