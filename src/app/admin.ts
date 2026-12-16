@@ -11,6 +11,7 @@ import { firstAttempts } from '../engine/mock.ts';
 import { type Readiness, readiness } from '../engine/readiness.ts';
 import { type ContentRefs, derive, examsOf } from '../engine/replay.ts';
 import { streakOf } from '../engine/streak.ts';
+import { shortDate } from './dates.ts';
 
 export interface UserSummary {
   name: string;
@@ -86,4 +87,43 @@ export function readinessCell(r: Readiness): string {
 /** A share as a whole percentage, or `-`. */
 export function percentCell(x: number | null): string {
   return x === null ? '-' : `${Math.round(100 * x)}%`;
+}
+
+/** How much content there is, for the `2/80` cells. */
+export interface Totals {
+  lessons: number;
+  modules: number;
+}
+
+/** One user's figures as text, the same in the table on a wide screen and in the cards on a narrow one. */
+export interface UserCells {
+  joined: string;
+  lastStudied: string;
+  lessonsRead: string;
+  answers: string;
+  level: string;
+  xp: string;
+  streak: string;
+  bosses: string;
+  labs: string;
+  readiness: string;
+  bestMock: string;
+}
+
+const count = (n: number): string => n.toLocaleString('en-US');
+
+export function userCells(r: UserSummary, totals: Totals): UserCells {
+  return {
+    joined: shortDate(r.joined),
+    lastStudied: r.lastStudied === null ? 'Never' : shortDate(r.lastStudied),
+    lessonsRead: `${count(r.lessonsRead)}/${count(totals.lessons)}`,
+    answers: count(r.answers),
+    level: String(r.level),
+    xp: `${count(r.xp)} XP`,
+    streak: r.streak === 0 ? '-' : `${r.streak}d`,
+    bosses: `${r.bossesPassed}/${totals.modules}`,
+    labs: String(r.labsDone),
+    readiness: readinessCell(r.readiness),
+    bestMock: percentCell(r.bestMock),
+  };
 }

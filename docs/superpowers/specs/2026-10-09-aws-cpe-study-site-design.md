@@ -1207,6 +1207,7 @@ The local event log stays the source of truth, and sync carries the same data a 
 Each sync pushes the events after a `pushedThrough` watermark and pulls the rows after a server cursor, leaving out the request's own writes; when the server's event count differs from the browser's, the next sync pushes the whole log once.
 A reset or a Replace import resets the account to a new epoch first, so every other device drops its old log instead of uploading it again.
 The admin page (`#/admin`, usernames in `ADMINS`) replays each user's log with `derive` and the memory engine, so it always agrees with the user's own Home and Profile.
+On a screen narrower than its table (42rem, so every phone and a zoomed window), each user is a card instead of a row: their initial, name, level and XP over the nine figures in three columns, so nothing scrolls sideways.
 The PIN is salted and hashed, but 10,000 values cannot resist an offline guess, so the API locks a username for 15 minutes after 5 wrong PINs in a row, and an admin can set a new PIN.
 
 - Logging out syncs first, asks before dropping changes that could not reach the server, then clears the local log.

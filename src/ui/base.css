@@ -2994,7 +2994,7 @@ dialog.confirm .button {
   margin: 0 0 12px;
 }
 
-/* All ten columns fit the reading column on a desktop; a phone scrolls the table sideways instead of squeezing it. */
+/* All ten columns fit the reading column on a desktop; a narrower screen shows the user cards instead (below). */
 .admin-table {
   width: 100%;
   min-width: 40rem;
@@ -3291,4 +3291,98 @@ dialog.confirm .button {
 .profile-stats dt {
   font-size: 0.875rem;
   color: var(--muted);
+}
+
+/*
+ * The admin page on a screen narrower than its table (40rem and the two gutters): each user is a card, so nothing
+ * scrolls sideways. The name and level head the card, like the Profile head, over the figures in three columns.
+ */
+.admin-cards {
+  display: none;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 42rem) {
+  .admin-table-scroll {
+    display: none;
+  }
+
+  .admin-cards {
+    display: grid;
+    gap: 12px;
+  }
+}
+
+.admin-card {
+  padding: 12px 16px 16px;
+  background: var(--pane);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.admin-card-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.avatar-medium {
+  width: 40px;
+  height: 40px;
+  font-size: 1.125rem;
+}
+
+.admin-card-who {
+  min-width: 0;
+}
+
+/* 17 px fits the longest username, 20 characters, beside the initial on a 320 px screen. */
+.admin-card-who h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-card-standing {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.admin-card-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 8px;
+  margin: 12px 0 0;
+}
+
+/*
+ * Each figure spans a label row and a value row of the card's own grid, so a label that wraps on a narrow screen
+ * (Lessons read) leaves the values of its row in line; the labels sit on the values, as the table's headings do.
+ */
+.admin-card-stats > div {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  margin-bottom: 12px;
+}
+
+.admin-card-stats > div:nth-last-child(-n + 3) {
+  margin-bottom: 0;
+}
+
+.admin-card-stats dt {
+  align-self: end;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.admin-card-stats dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }

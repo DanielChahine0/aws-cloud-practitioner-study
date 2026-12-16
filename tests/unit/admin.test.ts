@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { AdminUser } from '../../api/src/protocol.ts';
 import type { NewEvent, StudyEvent } from '../../schemas/events.ts';
-import { percentCell, readinessCell, summarize, type UserSummary, usersLine } from '../../src/app/admin.ts';
+import {
+  percentCell,
+  readinessCell,
+  summarize,
+  type UserSummary,
+  userCells,
+  usersLine,
+} from '../../src/app/admin.ts';
 import { level } from '../../src/engine/level.ts';
 import { deriveMemory } from '../../src/engine/memory.ts';
 import { mockDeadline } from '../../src/engine/mock.ts';
@@ -110,7 +117,7 @@ describe('summarize', () => {
     expect(row.labsDone).toBe(1);
   });
 
-  it('takes XP, the level and the streak from the same replay as the user own Progress', () => {
+  it('takes XP, the level and the streak from the same replay as their Profile page', () => {
     const memory = deriveMemory(events, CONTENT);
     expect(row.xp).toBe(memory.xp);
     expect(row.xp).toBeGreaterThan(0);
@@ -214,5 +221,52 @@ describe('percentCell', () => {
     expect(percentCell(0.9)).toBe('90%');
     expect(percentCell(0.666)).toBe('67%');
     expect(percentCell(1)).toBe('100%');
+  });
+});
+
+describe('userCells', () => {
+  const TOTALS = { lessons: 1234, modules: 13 };
+  const base = summarize(SAM, [], CTX);
+
+  it('writes a user who has not started with dashes and Never, out of the content totals', () => {
+    expect(userCells({ ...base, joined: '2026-12-10' }, TOTALS)).toEqual({
+      joined: 'Dec 10',
+      lastStudied: 'Never',
+      lessonsRead: '0/1,234',
+      answers: '0',
+      level: '1',
+      xp: '0 XP',
+      streak: '-',
+      bosses: '0/13',
+      labs: '0',
+      readiness: '-',
+      bestMock: '-',
+    });
+  });
+
+  it('groups thousands and writes the streak in days, the best mock as a percentage', () => {
+    const row: UserSummary = {
+      ...base,
+      lastStudied: '2026-11-03',
+      lessonsRead: 1001,
+      answers: 12345,
+      xp: 4200,
+      level: 7,
+      streak: 5,
+      bossesPassed: 2,
+      labsDone: 3,
+      bestMock: 0.784,
+    };
+    expect(userCells(row, TOTALS)).toMatchObject({
+      lastStudied: 'Nov 3',
+      lessonsRead: '1,001/1,234',
+      answers: '12,345',
+      level: '7',
+      xp: '4,200 XP',
+      streak: '5d',
+      bosses: '2/13',
+      labs: '3',
+      bestMock: '78%',
+    });
   });
 });

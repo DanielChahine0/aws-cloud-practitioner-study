@@ -7,7 +7,7 @@ import type { SessionReply } from '../../api/src/protocol.ts';
 import { timelineOf } from '../fixtures/events.ts';
 import { HOME_TITLE } from './exam-helpers.ts';
 import { DEFAULT_USER, expect, test } from './fixtures.ts';
-import { h1, isCutOffSync, openProfile, seedEvents } from './helpers.ts';
+import { expectNoSidewaysScroll, h1, isCutOffSync, onPhone, openProfile, seedEvents } from './helpers.ts';
 
 /**
  * Fails the test on an uncaught page error or a console error, except Chromium's own line for an answer with an error
@@ -188,6 +188,23 @@ test('a change on one device reaches another device of the same user', async ({ 
   }
 });
 
+/** A user's card on the admin page, which a screen narrower than the table shows instead of their row. */
+const userCard = (page: Page, user: string): Locator =>
+  page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: user, exact: true }) });
+
+/** The first two figures of a user, in the table's column order. */
+const ADMIN_COLUMNS = ['Last studied', 'Lessons read'] as const;
+
+/** A user's figure on the admin page: a cell of their row on a wide screen, the same figure in their card on a phone. */
+function adminFigure(page: Page, user: string, label: (typeof ADMIN_COLUMNS)[number]): Locator {
+  if (onPhone(page))
+    return userCard(page, user).getByText(label, { exact: true }).locator('xpath=following-sibling::dd[1]');
+  return page
+    .getByRole('row', { name: new RegExp(`^${user}`) })
+    .getByRole('cell')
+    .nth(ADMIN_COLUMNS.indexOf(label));
+}
+
 test.describe('the admin page', () => {
   test('lists every user with their progress, and sets a forgotten PIN', async ({ page, api }) => {
     const sam = await api.signup('sam', '1111');
@@ -204,11 +221,9 @@ test.describe('the admin page', () => {
     await profile.getByRole('link', { name: 'Users', exact: true }).click();
     await expect(h1(page, 'Users')).toBeVisible();
     await expect(page.locator('.lede')).toHaveText('2 users · 0 studied in the last 7 days');
-    const samRow = page.getByRole('row', { name: /^sam/ });
-    await expect(samRow.getByRole('cell').nth(0)).toHaveText('Oct 13');
-    await expect(samRow.getByRole('cell').nth(1)).toHaveText(/^2\/\d+$/);
-    const daniRow = page.getByRole('row', { name: new RegExp(`^${DEFAULT_USER}`) });
-    await expect(daniRow.getByRole('cell').nth(0)).toHaveText('Never');
+    await expect(adminFigure(page, 'sam', 'Last studied')).toHaveText('Oct 13');
+    await expect(adminFigure(page, 'sam', 'Lessons read')).toHaveText(/^2\/\d+$/);
+    await expect(adminFigure(page, DEFAULT_USER, 'Last studied')).toHaveText('Never');
 
     // The select's name is its label plus the user it shows.
     await page.getByRole('combobox', { name: /^User/ }).selectOption('sam');
@@ -219,6 +234,42 @@ test.describe('the admin page', () => {
     );
     expect((await api.call('POST', '/login', { body: { username: 'sam', pin: '1111' } })).status).toBe(401);
     expect((await api.call('POST', '/login', { body: { username: 'sam', pin: '2222' } })).status).toBe(200);
+  });
+
+  test('shows each user as a card where the table would not fit, and as a row where it does', async ({
+    page,
+    api,
+  }) => {
+    await api.signup('sam');
+    await page.goto('/#/admin');
+    await expect(h1(page, 'Users')).toBeVisible();
+    const samCard = userCard(page, 'sam');
+    if (onPhone(page)) {
+      await expect(samCard).toBeVisible();
+      await expect(page.locator('.admin-table')).toBeHidden();
+      await expect(samCard.getByText('Level 1 · 0 XP', { exact: true })).toBeVisible();
+      await expect(samCard.locator('dt')).toHaveText([
+        'Last studied',
+        'Lessons read',
+        'Answers',
+        'Streak',
+        'Bosses',
+        'Labs',
+        'Readiness',
+        'Best mock',
+        'Joined',
+      ]);
+      await expect(adminFigure(page, 'sam', 'Last studied')).toHaveText('Never');
+      await expectNoSidewaysScroll(page);
+    } else {
+      await expect(page.getByRole('row', { name: /^sam/ })).toBeVisible();
+      await expect(samCard).toBeHidden();
+      // A narrow window, or a zoomed one, gets the cards too, not a table to scroll sideways.
+      await page.setViewportSize({ width: 600, height: 800 });
+      await expect(samCard).toBeVisible();
+      await expect(page.locator('.admin-table')).toBeHidden();
+      await expectNoSidewaysScroll(page);
+    }
   });
 
   test('stays closed to a user who is not an admin', async ({ browser, api }) => {

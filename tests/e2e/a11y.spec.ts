@@ -18,6 +18,7 @@ import {
   expectNoSidewaysScroll,
   failOnPageProblems,
   h1,
+  onPhone,
   seedEvents,
   seedKv,
 } from './helpers.ts';
@@ -520,7 +521,7 @@ const VIEWS: Record<Route['kind'], readonly View[]> = {
   ],
   admin: [
     {
-      name: 'the users table with two users, and Set a PIN',
+      name: 'the users table, or on a phone the user cards, with two users, and Set a PIN',
       open: async (p, api) => {
         const sam = await api.signup('sam');
         await api.push(
@@ -532,7 +533,10 @@ const VIEWS: Record<Route['kind'], readonly View[]> = {
         );
         await visit(p, '/#/admin');
       },
-      ready: (p) => p.getByRole('row', { name: /^sam/ }),
+      ready: (p) =>
+        onPhone(p)
+          ? p.getByRole('heading', { name: 'sam', exact: true })
+          : p.getByRole('row', { name: /^sam/ }),
     },
   ],
   'not-found': [

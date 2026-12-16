@@ -5,18 +5,28 @@ import { StudyEvent } from '../../../schemas/events.ts';
 import { studyDay, tzOffset } from '../../engine/day.ts';
 import { Breadcrumbs } from '../../ui/Breadcrumbs.tsx';
 import { useTitle } from '../../ui/useTitle.ts';
-import { percentCell, readinessCell, summarize, type UserSummary, usersLine } from '../admin.ts';
+import { summarize, type Totals, type UserCells, type UserSummary, userCells, usersLine } from '../admin.ts';
 import { api } from '../api.ts';
-import { shortDate } from '../dates.ts';
 import { entryProblem } from '../login.ts';
 import { memoryContent } from '../memory.ts';
 import { contentRefs } from '../progress.ts';
-import { endSession, session } from '../session.ts';
+import { avatarLetter, endSession, session } from '../session.ts';
 import { SESSION_ENDED } from '../sync.ts';
 
 type Load = { step: 'loading' } | { step: 'error'; message: string } | { step: 'done'; rows: UserSummary[] };
 
-const count = (n: number): string => n.toLocaleString('en-US');
+/** A card's figures, in the table's column order; the level and XP sit under the name instead. */
+const CARD_STATS: readonly (readonly [string, keyof UserCells])[] = [
+  ['Last studied', 'lastStudied'],
+  ['Lessons read', 'lessonsRead'],
+  ['Answers', 'answers'],
+  ['Streak', 'streak'],
+  ['Bosses', 'bosses'],
+  ['Labs', 'labs'],
+  ['Readiness', 'readiness'],
+  ['Best mock', 'bestMock'],
+  ['Joined', 'joined'],
+];
 
 /** Every account with its progress replayed from its log; the API checks that the caller is an admin. */
 async function loadRows(token: string): Promise<Load> {
@@ -65,8 +75,10 @@ export function Admin({ idx }: { idx: ContentIndex }) {
     };
   }, [token, ready, round]);
 
-  const lessonTotal = idx.modules.reduce((sum, m) => sum + m.lessons.length, 0);
-  const moduleTotal = idx.modules.length;
+  const totals: Totals = {
+    lessons: idx.modules.reduce((sum, m) => sum + m.lessons.length, 0),
+    modules: idx.modules.length,
+  };
 
   return (
     <>
@@ -87,7 +99,7 @@ export function Admin({ idx }: { idx: ContentIndex }) {
         <>
           <p class="lede">{usersLine(load.rows, studyDay(new Date()))}</p>
           {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a region that scrolls sideways needs keyboard focus (axe scrollable-region-focusable), like the lesson tables */}
-          <section class="table-scroll" tabIndex={0} aria-label="Users, scrolls sideways">
+          <section class="table-scroll admin-table-scroll" tabIndex={0} aria-label="Users, scrolls sideways">
             <table class="admin-table">
               <caption class="visually-hidden">Progress of every user</caption>
               <thead>
@@ -105,33 +117,38 @@ export function Admin({ idx }: { idx: ContentIndex }) {
                 </tr>
               </thead>
               <tbody>
-                {load.rows.map((r) => (
-                  <tr key={r.name}>
-                    <th scope="row">
-                      {r.name}
-                      <span class="admin-joined">joined {shortDate(r.joined)}</span>
-                    </th>
-                    <td>{r.lastStudied === null ? 'Never' : shortDate(r.lastStudied)}</td>
-                    <td>
-                      {count(r.lessonsRead)}/{count(lessonTotal)}
-                    </td>
-                    <td>{count(r.answers)}</td>
-                    <td>
-                      {r.level}
-                      <span class="admin-joined">{count(r.xp)} XP</span>
-                    </td>
-                    <td>{r.streak === 0 ? '-' : `${r.streak}d`}</td>
-                    <td>
-                      {r.bossesPassed}/{moduleTotal}
-                    </td>
-                    <td>{r.labsDone}</td>
-                    <td>{readinessCell(r.readiness)}</td>
-                    <td>{percentCell(r.bestMock)}</td>
-                  </tr>
-                ))}
+                {load.rows.map((r) => {
+                  const c = userCells(r, totals);
+                  return (
+                    <tr key={r.name}>
+                      <th scope="row">
+                        {r.name}
+                        <span class="admin-joined">joined {c.joined}</span>
+                      </th>
+                      <td>{c.lastStudied}</td>
+                      <td>{c.lessonsRead}</td>
+                      <td>{c.answers}</td>
+                      <td>
+                        {c.level}
+                        <span class="admin-joined">{c.xp}</span>
+                      </td>
+                      <td>{c.streak}</td>
+                      <td>{c.bosses}</td>
+                      <td>{c.labs}</td>
+                      <td>{c.readiness}</td>
+                      <td>{c.bestMock}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </section>
+          {/* Narrower than the table, each user is a card instead of a row, and only one of the two shows. */}
+          <ul class="admin-cards">
+            {load.rows.map((r) => (
+              <UserCard key={r.name} name={r.name} cells={userCells(r, totals)} />
+            ))}
+          </ul>
           <p>
             <button class="button button-quiet" type="button" onClick={() => setRound((n) => n + 1)}>
               Refresh
@@ -141,6 +158,33 @@ export function Admin({ idx }: { idx: ContentIndex }) {
         </>
       )}
     </>
+  );
+}
+
+/** One user on a narrow screen: their initial, name and level, over their figures in three columns. */
+function UserCard({ name, cells }: { name: string; cells: UserCells }) {
+  return (
+    <li class="admin-card">
+      <div class="admin-card-head">
+        <span class="avatar avatar-medium" aria-hidden="true">
+          {avatarLetter(name)}
+        </span>
+        <div class="admin-card-who">
+          <h2>{name}</h2>
+          <p class="admin-card-standing">
+            Level {cells.level} · {cells.xp}
+          </p>
+        </div>
+      </div>
+      <dl class="admin-card-stats">
+        {CARD_STATS.map(([label, key]) => (
+          <div key={key}>
+            <dt>{label}</dt>
+            <dd>{cells[key]}</dd>
+          </div>
+        ))}
+      </dl>
+    </li>
   );
 }
 
