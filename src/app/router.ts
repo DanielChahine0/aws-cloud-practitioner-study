@@ -18,6 +18,8 @@ export type Route =
   | { kind: 'incident' }
   | { kind: 'project' }
   | { kind: 'decision'; module: number }
+  | { kind: 'profile' }
+  | { kind: 'admin' }
   | { kind: 'not-found'; hash: string };
 
 /** A mock's route segment: a form in lower case, or the remix. */
@@ -55,6 +57,8 @@ export function parseHash(hash: string): Route {
   if (path === '/s/mock') return { kind: 'mocks' };
   if (path === '/project') return { kind: 'project' };
   if (path === '/s/incident') return { kind: 'incident' };
+  if (path === '/profile') return { kind: 'profile' };
+  if (path === '/admin') return { kind: 'admin' };
   const module = MODULE_PATH.exec(path);
   if (module) return { kind: 'module', module: Number(module[1]) };
   const lesson = LESSON_PATH.exec(path);
@@ -120,6 +124,10 @@ export function toHash(route: Route): string {
       return '#/project';
     case 'decision':
       return `#/project/${pad2(route.module)}`;
+    case 'profile':
+      return '#/profile';
+    case 'admin':
+      return '#/admin';
     case 'not-found':
       return route.hash;
   }

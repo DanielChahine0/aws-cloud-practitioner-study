@@ -168,3 +168,19 @@ describe('the capstone routes', () => {
     for (const r of routes) expect(parseHash(toHash(r))).toEqual(r);
   });
 });
+
+describe('the profile route', () => {
+  it('reads #/profile and writes it back', () => {
+    expect(parseHash('#/profile')).toEqual({ kind: 'profile' });
+    expect(toHash({ kind: 'profile' })).toBe('#/profile');
+    expect(parseHash('#/profile/x')).toEqual({ kind: 'not-found', hash: '#/profile/x' });
+  });
+});
+
+describe('the admin route', () => {
+  it('reads #/admin and writes it back', () => {
+    expect(parseHash('#/admin')).toEqual({ kind: 'admin' });
+    expect(toHash({ kind: 'admin' })).toBe('#/admin');
+    expect(parseHash('#/admin/x')).toEqual({ kind: 'not-found', hash: '#/admin/x' });
+  });
+});

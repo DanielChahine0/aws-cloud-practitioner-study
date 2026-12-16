@@ -14,12 +14,13 @@ import {
   previewOf,
 } from '../../store/backup.ts';
 import { KV_KEYS } from '../../store/kv.ts';
-import { closeOnBackdrop } from '../../ui/backdrop.ts';
+import { Breadcrumbs } from '../../ui/Breadcrumbs.tsx';
+import { useTitle } from '../../ui/useTitle.ts';
 import { now } from '../clock.ts';
 import { index } from '../content.ts';
 import { shortDate } from '../dates.ts';
 import { downloadText } from '../download.ts';
-import { memory, streak } from '../memory.ts';
+import { memory, rank, ranks, streak } from '../memory.ts';
 import {
   events,
   kvRecords,
@@ -31,7 +32,9 @@ import {
   writeKv,
 } from '../progress.ts';
 import { driftLine } from '../progress-lines.ts';
-import { overlay } from '../state.ts';
+import { avatarLetter, session } from '../session.ts';
+import { pushEverything, resetEverywhere } from '../sync.ts';
+import { AccountSection } from './progress/AccountSection.tsx';
 import { BadgeList } from './progress/BadgeList.tsx';
 import { Calibration } from './progress/Calibration.tsx';
 import { Causes } from './progress/Causes.tsx';
@@ -63,18 +66,13 @@ type ImportState =
   | { step: 'preview'; data: BackupData; confirmReplace: boolean }
   | { step: 'done'; message: string };
 
-/** The Progress overlay (`g p`): counts, backup export and import, diagnostics and versions. */
-export function Progress() {
-  const dialog = useRef<HTMLDialogElement>(null);
+/**
+ * The Profile page (`g p`, spec 7.3): who is logged in, with their level and rank, then every view of their progress,
+ * then their account and data: sync, backup, the exam date and reset.
+ */
+export function Profile() {
+  useTitle('Profile');
   const [state, setState] = useState<ImportState>({ step: 'idle' });
-
-  useEffect(() => {
-    const el = dialog.current;
-    if (el === null || el.open) return;
-    el.showModal();
-    // The sheet opens at its top, on the title, not scrolled down to its first button (Export a backup).
-    el.querySelector<HTMLElement>('#progress-title')?.focus();
-  }, []);
 
   const p = progress.value;
   const answers = [...p.answers.values()].reduce((sum, list) => sum + list.length, 0);
@@ -82,122 +80,158 @@ export function Progress() {
   const contentVersion = index.value?.contentVersion ?? '-';
 
   return (
-    <dialog
-      ref={dialog}
-      class="sheet"
-      aria-labelledby="progress-title"
-      onClose={() => {
-        if (overlay.value === 'progress') overlay.value = null;
-      }}
-      onMouseDown={(event) => closeOnBackdrop(event.currentTarget, event)}
-    >
-      <div class="sheet-body">
-        <h2 id="progress-title" tabIndex={-1}>
-          Progress
-        </h2>
-        <p class="progress-summary">
-          {plural(answers, 'answer', 'answers')}, {plural(p.lessonsDone.size, 'lesson', 'lessons')} read
-        </p>
-        <LevelAndStreak />
-        <RankSection />
-        {index.value !== null && <ReadinessSection idx={index.value} />}
-        <DayStrip />
-        <Calibration />
-        <Causes />
-        {index.value !== null && <BadgeList idx={index.value} />}
-        <MockHistory />
-        <h3>Capstone</h3>
-        <p class="muted drift-line">{driftLine(driftOf(decisionsOf(events.value)))}</p>
+    <div class="profile">
+      <Breadcrumbs
+        items={[
+          { label: 'Home', href: '#/' },
+          { label: 'Profile', href: '#/profile' },
+        ]}
+      />
+      <ProfileHead answers={answers} lessons={p.lessonsDone.size} />
 
-        <h3>Backup</h3>
-        <p class="muted">
-          {last === null ? 'No backup yet' : `Last backup ${shortDate(studyDay(new Date(last)))}`}
-        </p>
-        <p class="sheet-actions">
-          <button class="button" type="button" onClick={() => void exportBackup()}>
-            Export a backup
-          </button>
-          {/* The label is the visible control; the native file widget, wider than a phone sheet, stays hidden. */}
-          <label class="button button-quiet file-button">
-            Import a backup
-            <input
-              class="visually-hidden"
-              type="file"
-              accept="application/json,.json"
-              onChange={(event) => {
-                const input = event.currentTarget;
-                const file = input.files?.[0];
-                input.value = '';
-                if (file === undefined) return;
-                void file
-                  .text()
-                  .then(parseBackup)
-                  .then((result) =>
-                    setState(
-                      result.ok
-                        ? { step: 'preview', data: result.data, confirmReplace: false }
-                        : { step: 'error', message: result.error },
-                    ),
-                  );
-              }}
-            />
-          </label>
-        </p>
-        {state.step === 'error' && (
-          <p class="import-error" role="alert">
-            {state.message}
-          </p>
-        )}
-        {state.step === 'preview' && (
-          <ImportPreviewPanel
-            data={state.data}
-            confirmReplace={state.confirmReplace}
-            onConfirmReplace={() => setState({ ...state, confirmReplace: true })}
-            onCancel={() => setState({ step: 'idle' })}
-            onMerge={() =>
-              void mergeIn(state.data).then((added) =>
-                setState({ step: 'done', message: `Imported. ${plural(added, 'new event', 'new events')}.` }),
-              )
-            }
-            onReplace={() =>
-              void replaceAll(state.data).then((total) =>
-                setState({
-                  step: 'done',
-                  message: `Replaced. This browser now has ${plural(total, 'event', 'events')}.`,
-                }),
-              )
-            }
+      <h2>Progress</h2>
+      <LevelAndStreak />
+      <RankSection />
+      {index.value !== null && <ReadinessSection idx={index.value} />}
+      <DayStrip />
+      <Calibration />
+      <Causes />
+      {index.value !== null && <BadgeList idx={index.value} />}
+      <MockHistory />
+      <h3>Capstone</h3>
+      <p class="muted drift-line">{driftLine(driftOf(decisionsOf(events.value)))}</p>
+
+      <h2>Settings</h2>
+      <AccountSection />
+
+      <h3>Backup</h3>
+      <p class="muted">
+        {last === null ? 'No backup yet' : `Last backup ${shortDate(studyDay(new Date(last)))}`}
+      </p>
+      <p class="sheet-actions">
+        <button class="button" type="button" onClick={() => void exportBackup()}>
+          Export a backup
+        </button>
+        {/* The label is the visible control; the native file widget, wider than a phone column, stays hidden. */}
+        <label class="button button-quiet file-button">
+          Import a backup
+          <input
+            class="visually-hidden"
+            type="file"
+            accept="application/json,.json"
+            onChange={(event) => {
+              const input = event.currentTarget;
+              const file = input.files?.[0];
+              input.value = '';
+              if (file === undefined) return;
+              void file
+                .text()
+                .then(parseBackup)
+                .then((result) =>
+                  setState(
+                    result.ok
+                      ? { step: 'preview', data: result.data, confirmReplace: false }
+                      : { step: 'error', message: result.error },
+                  ),
+                );
+            }}
           />
-        )}
-        {state.step === 'done' && (
-          <p class="import-done" role="status">
-            {state.message}
-          </p>
-        )}
-
-        <ExamDate />
-
-        <h3>Diagnostics</h3>
-        <p class="muted">
-          {p.unknownEvents > 0
-            ? `${plural(p.unknownEvents, 'event refers', 'events refer')} to newer content`
-            : 'Every event matches this content.'}
+        </label>
+      </p>
+      {state.step === 'error' && (
+        <p class="import-error" role="alert">
+          {state.message}
         </p>
-
-        <h3>Versions</h3>
-        <p class="muted">
-          Content {contentVersion} · Engine {ENGINE_VERSION} · Storage {SCHEMA_VERSION} · App {APP_VERSION}
+      )}
+      {state.step === 'preview' && (
+        <ImportPreviewPanel
+          data={state.data}
+          confirmReplace={state.confirmReplace}
+          onConfirmReplace={() => setState({ ...state, confirmReplace: true })}
+          onCancel={() => setState({ step: 'idle' })}
+          onMerge={() =>
+            void mergeIn(state.data).then((added) => {
+              // A backup's events sort among the ones already synced, so the next sync sends the whole log.
+              if (added > 0) pushEverything();
+              setState({ step: 'done', message: `Imported. ${plural(added, 'new event', 'new events')}.` });
+            })
+          }
+          onReplace={() => {
+            const { data } = state;
+            let total = 0;
+            void resetEverywhere(async () => {
+              total = await replaceAll(data);
+            }).then((problem) =>
+              setState(
+                problem === null
+                  ? {
+                      step: 'done',
+                      message: `Replaced. Your account now has ${plural(total, 'event', 'events')}.`,
+                    }
+                  : { step: 'error', message: problem },
+              ),
+            );
+          }}
+        />
+      )}
+      {state.step === 'done' && (
+        <p class="import-done" role="status">
+          {state.message}
         </p>
+      )}
 
-        <ResetSection />
+      <ExamDate />
 
-        <form method="dialog">
-          <button class="button" type="submit">
-            Close
-          </button>
-        </form>
+      <h3>Diagnostics</h3>
+      <p class="muted">
+        {p.unknownEvents > 0
+          ? `${plural(p.unknownEvents, 'event refers', 'events refer')} to newer content`
+          : 'Every event matches this content.'}
+      </p>
+
+      <h3>Versions</h3>
+      <p class="muted">
+        Content {contentVersion} · Engine {ENGINE_VERSION} · Storage {SCHEMA_VERSION} · App {APP_VERSION}
+      </p>
+
+      <ResetSection />
+    </div>
+  );
+}
+
+/** The head of the page, like a profile in a social app: the avatar, the name, the level and rank, three counts. */
+function ProfileHead({ answers, lessons }: { answers: number; lessons: number }) {
+  const user = session.value?.user ?? '';
+  const m = memory.value;
+  const shown = ranks.value.length > 0 ? rank.value : null;
+  const days = streak.value?.current ?? 0;
+  const standing = [m === null ? null : `Level ${level(m.xp)}`, shown?.name ?? null].filter(
+    (x) => x !== null,
+  );
+  return (
+    <header class="profile-head">
+      <span class="avatar avatar-large" aria-hidden="true">
+        {avatarLetter(user)}
+      </span>
+      <div class="profile-who">
+        <h1>{user}</h1>
+        {standing.length > 0 && <p class="profile-standing">{standing.join(' · ')}</p>}
       </div>
-    </dialog>
+      <dl class="profile-stats">
+        <div>
+          <dt>{answers === 1 ? 'answer' : 'answers'}</dt>
+          <dd>{count(answers)}</dd>
+        </div>
+        <div>
+          <dt>{lessons === 1 ? 'lesson read' : 'lessons read'}</dt>
+          <dd>{count(lessons)}</dd>
+        </div>
+        <div>
+          <dt>day streak</dt>
+          <dd>{count(days)}</dd>
+        </div>
+      </dl>
+    </header>
   );
 }
 
@@ -293,7 +327,7 @@ function ImportPreviewPanel({
       {confirmReplace ? (
         <p class="sheet-actions">
           <button ref={replace} class="button" type="button" onClick={onReplace}>
-            Replace all progress in this browser
+            Replace all your progress
           </button>
           <button class="link-button" type="button" onClick={onCancel}>
             Cancel

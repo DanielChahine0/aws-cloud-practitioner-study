@@ -42,7 +42,6 @@ import {
 } from '../memory.ts';
 import { events, lastExportAt, progress, record, storeReady, writeKv } from '../progress.ts';
 import { toHash } from '../router.ts';
-import { overlay } from '../state.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -203,10 +202,6 @@ function Extras({ idx }: { idx: ContentIndex }) {
   );
 }
 
-const openProgress = (): void => {
-  overlay.value = 'progress';
-};
-
 /**
  * At most one line (spec 4.6): the go/no-go reminder, the exam date question, the backup reminder, or the
  * first-run line, in that order.
@@ -241,19 +236,14 @@ function HomeLine({ idx }: { idx: ContentIndex }) {
       return (
         <p class="home-line">
           {last === null ? 'No backup yet.' : `Last backup ${days} days ago.`}{' '}
-          <button class="link-button" type="button" onClick={openProgress}>
-            Export a backup
-          </button>
+          <a href="#/profile">Export a backup</a>
         </p>
       );
     }
     case 'first-run':
       return (
         <p class="home-line">
-          Progress lives in this browser.{' '}
-          <button class="link-button" type="button" onClick={openProgress}>
-            Import a backup
-          </button>
+          Progress saves to your account. <a href="#/profile">Import a backup</a>
         </p>
       );
     case null:

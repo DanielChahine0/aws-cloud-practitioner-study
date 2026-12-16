@@ -23,6 +23,10 @@ const MissionScreen = lazyScreen(() => import('./MissionPage.tsx').then((m) => m
 const IncidentScreen = lazyScreen(() => import('./Incident.tsx').then((m) => m.Incident));
 // The capstone, its editor and the plan export load on first use too (spec 6).
 const ProjectScreen = lazyScreen(() => import('./Project.tsx').then((m) => m.Project));
+// The Profile page, with its charts, backup and account controls, loads on first use too; App preloads it.
+export const ProfileScreen = lazyScreen(() => import('./Profile.tsx').then((m) => m.Profile));
+// The admin page, every user's progress, loads on first use too.
+const AdminScreen = lazyScreen(() => import('./Admin.tsx').then((m) => m.Admin));
 
 /** The screen for a route; the content index is always loaded by the time this renders. */
 export function Screen({ route, idx }: { route: Route; idx: ContentIndex }) {
@@ -66,6 +70,10 @@ export function Screen({ route, idx }: { route: Route; idx: ContentIndex }) {
       return <ProjectScreen idx={idx} module={null} />;
     case 'decision':
       return <ProjectScreen idx={idx} module={route.module} />;
+    case 'profile':
+      return <ProfileScreen />;
+    case 'admin':
+      return <AdminScreen idx={idx} />;
     case 'not-found':
       return <NotFound hash={route.hash} />;
   }

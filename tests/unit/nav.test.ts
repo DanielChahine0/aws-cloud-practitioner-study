@@ -108,3 +108,15 @@ describe('up from the capstone', () => {
     expect(up({ kind: 'project' })).toEqual({ kind: 'home' });
   });
 });
+
+describe('up from the admin page', () => {
+  it('goes Home', () => {
+    expect(up({ kind: 'admin' })).toEqual({ kind: 'home' });
+  });
+});
+
+describe('up from Profile', () => {
+  it('goes Home', () => {
+    expect(up({ kind: 'profile' })).toEqual({ kind: 'home' });
+  });
+});

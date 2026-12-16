@@ -45,6 +45,8 @@ export function up(route: Route): Route | null {
     case 'mocks':
     case 'results':
     case 'incident':
+    case 'profile':
+    case 'admin':
       return { kind: 'home' };
     case 'mock':
       return { kind: 'mocks' };

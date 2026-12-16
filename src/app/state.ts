@@ -1,7 +1,7 @@
 import { batch, signal } from '@preact/signals';
 import { parseHash, type Route } from './router.ts';
 
-export type Overlay = 'palette' | 'help' | 'progress';
+export type Overlay = 'palette' | 'help';
 
 export interface OpenTerm {
   id: string;

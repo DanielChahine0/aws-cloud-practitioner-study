@@ -1,4 +1,4 @@
-/** Pure copy for the Progress overlay (spec 7.3 and 4.4), so the tests run without a browser. */
+/** Pure copy for the Profile page (spec 7.3 and 4.4), so the tests run without a browser. */
 import type { BadgeView, ExamItemRef, QuestionView } from '../../schemas/chunks.ts';
 import type { BadgeEarned, Calibration } from '../engine/badges.ts';
 import { addDays } from '../engine/day.ts';
