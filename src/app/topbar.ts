@@ -14,7 +14,7 @@ export function dueLabel(due: number): string {
 }
 
 export function streakLabel(days: number): string {
-  return `${days}d streak: ${plural(days, 'day', 'days')}, open Progress`;
+  return `${days}d streak: ${plural(days, 'day', 'days')}, open Profile`;
 }
 
 /** The gain to flash when XP moves from `before` to `after`; null for the first value, no gain, or a jump. */
@@ -38,10 +38,10 @@ export function rulesLine(args: {
 }
 
 /**
- * What the rank button does, read after the plan name its own text shows (`Business+ rank, open Progress`); with no
+ * What the rank button does, read after the plan name its own text shows (`Business+ rank, open Profile`); with no
  * `aria-label`, the name a width hides drops out, so the name starts with the visible name at every width (WCAG 2.5.3).
  */
-export const RANK_ACTION = 'rank, open Progress';
+export const RANK_ACTION = 'rank, open Profile';
 
 /** The one dismissible promotion line under the top bar (spec 3.4): the plan name and its two facts. */
 export function rankUpLine(rank: { name: string; facts: readonly string[] }): string {

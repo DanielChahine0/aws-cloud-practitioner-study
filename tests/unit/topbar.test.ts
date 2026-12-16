@@ -14,8 +14,8 @@ describe('top bar labels', () => {
   it('starts each name with the visible text, then names the count in the singular for one', () => {
     expect(dueLabel(18)).toBe('18 due: 18 concepts, start a review');
     expect(dueLabel(1)).toBe('1 due: 1 concept, start a review');
-    expect(streakLabel(9)).toBe('9d streak: 9 days, open Progress');
-    expect(streakLabel(1)).toBe('1d streak: 1 day, open Progress');
+    expect(streakLabel(9)).toBe('9d streak: 9 days, open Profile');
+    expect(streakLabel(1)).toBe('1d streak: 1 day, open Profile');
   });
 });
 
@@ -46,7 +46,7 @@ describe('rulesLine', () => {
 
 describe('the rank in the top bar', () => {
   it('reads what the button does after the visible plan name', () => {
-    expect(RANK_ACTION).toBe('rank, open Progress');
+    expect(RANK_ACTION).toBe('rank, open Profile');
   });
 
   it('writes the promotion line with the plan name and its two facts', () => {

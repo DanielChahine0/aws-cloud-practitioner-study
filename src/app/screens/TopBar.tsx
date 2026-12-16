@@ -9,9 +9,7 @@ import { toHash } from '../router.ts';
 import { exam, examPosition, navigate, overlay } from '../state.ts';
 import { dueLabel, FLASH_MS, RANK_ACTION, streakLabel, xpGain } from '../topbar.ts';
 
-const openProgress = (): void => {
-  overlay.value = 'progress';
-};
+const openProfile = (): void => navigate(toHash({ kind: 'profile' }));
 
 /** Shows each XP gain for 600 ms; the first value after the log loads never flashes. */
 function useXpFlash(xp: number | null): { gain: number; key: number } | null {
@@ -31,7 +29,10 @@ function useXpFlash(xp: number | null): { gain: number; key: number } | null {
   return flash;
 }
 
-/** The 44 px top bar (spec 7.2): the due count, the streak, Progress and Search, over the 2 px level line. */
+/**
+ * The 44 px top bar (spec 7.2): the due count, the streak, Profile and Search, over the 2 px level line.
+ * On a phone the tab bar at the bottom (TabBar.tsx) holds Missions, the due count, Search and Profile instead.
+ */
 export function TopBar() {
   const open = exam.value;
   return open === null ? <SiteBar /> : <FocusBar info={open} />;
@@ -80,7 +81,7 @@ function FocusBar({ info }: { info: NonNullable<typeof exam.value> }) {
   );
 }
 
-/** The site bar: links, the due count, the streak, Progress and Search, over the level line. */
+/** The site bar: links, the due count, the streak, Profile and Search, over the level line. */
 function SiteBar() {
   const ready = storeReady.value;
   const due = ready ? (queue.value?.items.length ?? 0) : 0;
@@ -109,7 +110,7 @@ function SiteBar() {
           <span class="topbar-stats">
             {due > 0 && (
               <button
-                class="topbar-button"
+                class="topbar-button topbar-due"
                 type="button"
                 aria-label={dueLabel(due)}
                 onClick={() => navigate(toHash({ kind: 'review' }))}
@@ -119,7 +120,7 @@ function SiteBar() {
               </button>
             )}
             {due > 0 && days > 0 && (
-              <span class="topbar-sep" aria-hidden="true">
+              <span class="topbar-sep topbar-sep-due" aria-hidden="true">
                 ·
               </span>
             )}
@@ -128,18 +129,19 @@ function SiteBar() {
                 class="topbar-button"
                 type="button"
                 aria-label={streakLabel(days)}
-                onClick={openProgress}
+                onClick={openProfile}
               >
                 {days}d
               </button>
             )}
+            {/* With no streak between them, this dot belongs to the due count, which a phone shows in the tab bar. */}
             {(due > 0 || days > 0) && shown !== null && (
-              <span class="topbar-sep" aria-hidden="true">
+              <span class={days > 0 ? 'topbar-sep' : 'topbar-sep topbar-sep-due'} aria-hidden="true">
                 ·
               </span>
             )}
             {shown !== null && (
-              <button class="topbar-button topbar-rank" type="button" onClick={openProgress}>
+              <button class="topbar-button topbar-rank" type="button" onClick={openProfile}>
                 <span class="rank-name">{shown.name}</span>
                 <span class="rank-short">{shown.short}</span>
                 <span class="visually-hidden">{RANK_ACTION}</span>
@@ -147,9 +149,9 @@ function SiteBar() {
             )}
           </span>
         )}
-        <button class="topbar-button topbar-progress" type="button" onClick={openProgress}>
-          Progress
-        </button>
+        <a class="topbar-profile" href="#/profile">
+          Profile
+        </a>
         <button
           class="search"
           type="button"
