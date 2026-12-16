@@ -9,37 +9,64 @@ import { examTick, openExam } from './exam-clock.ts';
 import { useKeyboard } from './keyboard.ts';
 import { rankUp, watchRanks } from './memory.ts';
 import { events, initStore, kvRecords, progress, saveError, storeReady, writeKv } from './progress.ts';
+import { toHash } from './router.ts';
 import { LAZY_ERROR, lazyScreen } from './screens/Lazy.tsx';
-import { preloadRunner, Screen } from './screens/Screen.tsx';
+import { ProfileScreen, preloadRunner, Screen } from './screens/Screen.tsx';
+import { TabBar } from './screens/TabBar.tsx';
 import { TopBar } from './screens/TopBar.tsx';
-import { exam, type Overlay, overlay, route } from './state.ts';
+import { session } from './session.ts';
+import { exam, navigate, type Overlay, overlay, route } from './state.ts';
 import { rankUpLine, rulesLine } from './topbar.ts';
 
-// The search palette's and the Progress and Help sheets' code stays out of the initial bundle (spec 2.10); the app
-// fetches all three once the log has loaded, so search, the save-error banner's Export and the `?` sheet work offline on
-// a first visit too.
+// The search palette's, the Help sheet's and the Profile page's code stays out of the initial bundle (spec 2.10); the
+// app fetches all three once the log has loaded, so search, the save-error banner's Export (on Profile) and the `?`
+// sheet work offline on a first visit too.
 const Palette = lazyScreen(
   () => import('./screens/Palette.tsx').then((m) => m.Palette),
   sheetLoadError('palette', 'Search'),
-);
-const Progress = lazyScreen(
-  () => import('./screens/Progress.tsx').then((m) => m.Progress),
-  sheetLoadError('progress', 'Progress'),
 );
 const Help = lazyScreen(
   () => import('./screens/Help.tsx').then((m) => m.Help),
   sheetLoadError('help', 'Keyboard shortcuts'),
 );
 
-/** The shell: the top bar, the screen for the route once the content index has loaded, and the open dialog. */
+// The login screen loads only for someone logged out, and sync once the log has loaded (src/app/session.ts).
+const Login = lazyScreen(() => import('./screens/Login.tsx').then((m) => m.Login));
+
+/** Logged out, the login screen; logged in, the study site. */
 export function App() {
+  return session.value === null ? <LoggedOut /> : <Site />;
+}
+
+/** The login screen under a top bar that holds only the brand, so nothing acts on a log before someone logs in. */
+function LoggedOut() {
+  return (
+    <>
+      <header class="topbar">
+        <div class="topbar-inner">
+          <span class="brand">CCP</span>
+        </div>
+      </header>
+      <main id="main" class="page" tabIndex={-1}>
+        <Login />
+      </main>
+    </>
+  );
+}
+
+/** The shell: the top bar, the screen for the route once the content index has loaded, the tab bar on a phone, and the open dialog. */
+function Site() {
   useEffect(() => {
     loadIndex();
     preloadRunner();
     void initStore().then(() => {
       Palette.preload();
-      Progress.preload();
+      ProfileScreen.preload();
       Help.preload();
+      void import('./sync.ts').then(
+        (m) => m.startSync(),
+        () => undefined,
+      );
     });
     return startClock();
   }, []);
@@ -55,9 +82,9 @@ export function App() {
       <main id="main" class="page" tabIndex={-1}>
         <Body />
       </main>
+      <TabBar />
       {overlay.value === 'palette' && <Palette />}
       {overlay.value === 'help' && <Help />}
-      {overlay.value === 'progress' && <Progress />}
     </>
   );
 }
@@ -96,9 +123,7 @@ const settle = (sid: string, at: Date): Promise<unknown> =>
     () => false,
   );
 
-const openProgress = (): void => {
-  overlay.value = 'progress';
-};
+const openProfile = (): void => navigate(toHash({ kind: 'profile' }));
 
 /** The banner of spec 8.1 while writes fail; the log still lives in memory, so an export saves it. */
 function SaveError() {
@@ -107,7 +132,7 @@ function SaveError() {
   return (
     <div class="banner" role="alert">
       <span>{message}</span>
-      <button class="button" type="button" onClick={openProgress}>
+      <button class="button" type="button" onClick={openProfile}>
         Export
       </button>
     </div>
