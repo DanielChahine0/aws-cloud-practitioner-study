@@ -1,6 +1,6 @@
 # CCP Study
 
-CCP Study is Dani's personal static study site for the AWS Certified Cloud Practitioner exam (CLF-C02).
+CCP Study is a static study site for the AWS Certified Cloud Practitioner exam (CLF-C02), built for Dani and open to anyone he invites.
 It serves the own-words notes in `resources/` as a reader with search, glossary popovers and dated "Exam guide update" lines.
 Lesson checks, module quizzes and daily reviews let Dani practise every module with saved progress, offline too, and labs arrive phase by phase.
 The design is `docs/superpowers/specs/2026-10-09-aws-cpe-study-site-design.md`, and the implementation plans live in `docs/superpowers/plans/`.
@@ -49,10 +49,38 @@ A new version downloads in the background and takes over on the next launch, so 
 
 ## Progress and backups
 
-Progress lives in this browser's IndexedDB as an append-only event log, and everything shown, from check scores to read marks, is replayed from it.
-Open Progress from the top bar or with `g p` to export a backup file, which also carries any problems reported with `!` back to the content pipeline.
+Progress lives in this browser's IndexedDB as an append-only event log, and everything shown, from check scores to read marks, is replayed from it; the log also syncs to the user's account (Accounts below).
+Open Profile (the top bar's Profile link, the avatar tab on a phone, or `g p`) to export a backup file, which also carries any problems reported with `!` back to the content pipeline.
 Importing a backup shows a preview first, and Merge, the default, joins the two logs by event id, so importing the same file twice adds nothing.
 Home reminds you to export once at least 50 events are new and the last export is more than 7 days old.
+
+## Accounts
+
+Everyone logs in with a username and a 4-digit PIN before using the site, and Create account makes a new account on the spot.
+Progress still lives in the browser's event log and works offline, and a small API syncs that log to the account, so it follows the user to any device.
+The API is a Cloudflare Worker with one D1 database (`api/`), both on Cloudflare's free plan, so it adds no cost: an account without a payment method cannot be billed, and past the free limits requests fail rather than charge.
+A sync runs a few seconds after each change, when the page hides or comes back, when the connection returns, and every 5 minutes; Profile shows its state under Account, with Sync now and Log out.
+Log out syncs first, then clears the local log, so the next person on that browser starts from their own account.
+The first login in a browser that already holds progress, from before accounts, adds that progress to the account.
+Reset and Replace import change the account on every device, so they need a connection.
+A 4-digit PIN is only 10,000 values, so the API locks a username for 15 minutes after 5 wrong PINs in a row; treat it as a light gate for a study site, not real security.
+
+Usernames listed in `ADMINS` in `api/wrangler.toml` see a Users link under Account, which opens `#/admin`.
+That page lists every user with their last active day, lessons read, answers, level, streak, bosses, labs, readiness and best mock, all replayed from their log with the site's own engine.
+It also sets a new PIN for a user who forgot theirs, which lifts any lock.
+
+To deploy the API the first time, with the `wrangler` CLI:
+
+1. Run `wrangler login` and sign in to a free Cloudflare account.
+2. Run `wrangler d1 create ccp-study` and paste the `database_id` it prints into `api/wrangler.toml`.
+3. From `api/`, run `wrangler d1 execute ccp-study --remote --file schema.sql`.
+4. From `api/`, run `wrangler deploy`, and check that the URL it prints matches `API_ORIGIN` in `api/origin.ts` and the `connect-src` of `infra/site.yaml`; if not, change both.
+5. Push to `master`, so GitHub Pages publishes the site with the login screen.
+6. Open the site in the browser that holds your progress and create the `dani` account there first, so that progress carries over.
+
+A later change to `api/` deploys with `wrangler deploy` from `api/`.
+To try it locally, run `wrangler dev` in `api/`, which runs the Worker and a local D1 on your machine, then build the site with `CCP_API_ORIGIN=http://localhost:8787 pnpm build` and run `pnpm preview`.
+A page on another host, such as the Mission 1 CloudFront domain, needs its origin added to `ORIGINS` in `api/wrangler.toml`.
 
 ## Setup
 

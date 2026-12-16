@@ -21,6 +21,7 @@ Decisions:
 8. **Course data:** lives in `~/Library/Application Support/ccp-study/` and never enters the repo; committed one-way fingerprints keep the originality check running in CI.
 9. **Notes:** `resources/` holds own-words notes for every content lesson, written by a separate notes workflow in the format of `resources/README.md`, and the build counts them.
 10. **Hosting:** a private S3 bucket behind CloudFront with Origin Access Control, in CloudFormation, deployed by Dani as Mission 1 on the default CloudFront domain; since 2026-11-14 the primary host is GitHub Pages and this stack is a second host (1.4).
+11. **Accounts (2026-12-15):** decision 1 changes: the site is open to users Dani invites, each logging in with a username and a 4-digit PIN, and their event logs sync to a Cloudflare Worker with one D1 database on the free plan, so Dani can follow every user's progress (8.5); the site stays static on GitHub Pages and still works offline.
 
 Simplifications (removed from the synthesized design):
 
@@ -536,7 +537,7 @@ level(xp)     = floor((1 + sqrt(1 + xp / 12.5)) / 2)
 ```
 
 - At about 600 XP per day, Dani reaches L5 on day 2, L10 around day 8, and about L21 by exam day (36 days, about 21,600 XP); L24 would need about 770 XP per day.
-- Levels show only as the 2 px line in the top bar and as a number in Progress, and they gate nothing.
+- Levels show only as the 2 px line in the top bar and as a number on Profile, and they gate nothing.
 
 ### 3.4 Ranks (current Support plans; data in `content/game/ranks.yaml`)
 
@@ -677,7 +678,7 @@ Readiness = Mock ? 0.5*Memory + 0.5*Mock : min(Memory, 0.70)
 - **No exam date yet:** readiness projects 7 days ahead, and the app asks for the date once, after the Module 1 lessons are read (7.5).
 - **Go/no-go:** from `examDate - 7` to `examDate - 2`, while readiness is not Ready, Home shows one line such as `Exam Sat 14 Nov, readiness Close. Rescheduling closes 24 h before the appointment.`
 
-### 3.10 Badges (12; no XP; shown in Progress and on the session-end line)
+### 3.10 Badges (12; no XP; shown on Profile and on the session-end line)
 
 | Badge | Exact unlock rule |
 |---|---|
@@ -766,7 +767,7 @@ Mocks match CLF-C02: 65 questions in 90 minutes, a 16/19/22/8 domain split, all 
 - Wrong items that were not flagged come first, because they were confident errors.
 - Each wrong item takes one tap to tag: Didn't know, Confused it with another, or Misread.
 - "Changed right to wrong" is tagged automatically from the answer-change log.
-- Progress shows the cause counts and whether changing answers has helped Dani so far.
+- Profile shows the cause counts and whether changing answers has helped Dani so far.
 
 ### 4.5 Daily incident
 
@@ -990,7 +991,7 @@ The reference key points go through the same evidence and originality checks as 
 2. **Reveal:** the app shows 4 to 6 reference key points, each with its concepts' display names and an evidence line from the home note of one of those concepts (rule 5).
 3. **Tick:** Dani ticks the key points he covered.
 4. **Final grade:** Dani re-grades once.
-5. **Drift:** both scores are stored, and Progress shows `final - self`.
+5. **Drift:** both scores are stored, and Profile shows `final - self`.
 
 **Export:** `cafe-cloud-plan.md`, one sentence per line with no em dashes, containing a one-line summary table and the 13 ADRs.
 
@@ -998,7 +999,7 @@ The reference key points go through the same evidence and originality checks as 
 
 **Decisions.**
 Gamification lives only in a 44 px top bar with at most four quiet items and on Home, which has one Next button, the 13-hex map and one readiness line.
-Levels, badges, calibration and settings sit in a Progress overlay, navigation uses Home, Module pages, breadcrumbs and a command palette, and there is no sidebar and no modal except exam submit: the report form, the reset confirmations and the import preview are inline panels.
+Levels, badges, calibration and settings sit on a Profile page, navigation uses Home, Module pages, breadcrumbs, a command palette and, on a phone, a bottom tab bar, and there is no sidebar and no modal except exam submit: the report form, the reset confirmations and the import preview are inline panels.
 Colour stays light and neutral, with graphite for the active state and colour only where it names a class of data.
 
 ### 7.1 Visual tokens
@@ -1034,12 +1035,17 @@ CCP                                      [M3 live 1h]   18 due   9d   Business S
    Optional today: Incident "07:42 morning rush"  |  Lab: Two tiers, two zones
 ```
 
-- Clicking the due count starts Review, and every other item opens Progress.
+- Clicking the due count starts Review, and every other item opens Profile.
 - An XP gain shows as "+10" beside the line for 600 ms.
 - A rank-up is one dismissible line under the bar (3.4).
 - In focus mode (boss and mock), the bar becomes `Mock A   23/65   61:12   Flag (f)   Grid (g)`.
 
-- NOTE: while a mission is live, its `M3 live 1h` chip takes the place of the top bar's `Missions` link and opens the mission page, not Progress (Phase 6).
+- NOTE: while a mission is live, its `M3 live 1h` chip takes the place of the top bar's `Missions` link and opens the mission page, not Profile (Phase 6).
+- NOTE (2026-12-16): at 480 px and narrower a tab bar sits at the bottom, like a social app's: Home, Review with a red due-count badge, Search, Missions, and the Profile avatar (the username's first letter in a circle).
+  - The tabs are icons only, each named in visually hidden text; the tab you are under fills its icon, and the avatar gets a ring.
+  - Each tab keeps a stack: a module, lesson or exam is under Home, a mission under Missions, the admin page under Profile; `aria-current` is `page` on a tab's own page and `true` deeper in its stack.
+  - The phone top bar keeps the brand, a live mission chip, the streak and the rank, and drops what the tabs hold.
+  - A boss or mock hides the tab bar, since its focus bar keeps due counts out of sight.
 
 ### 7.3 Screens
 
@@ -1053,7 +1059,7 @@ CCP                                      [M3 live 1h]   18 due   9d   Business S
 | Lab `#/m/05/lab/<id>` | Hands-on | Brief, engine workspace, live goal checklist, Hint, Reset, debrief with questions |
 | Missions `#/missions` | Real AWS | List with lock and plan-fit state; mission page with credit box, steps, Verify, Cleanup, usage check |
 | Project `#/project` | Capstone | 13 decision cards, editor, rubric, reveal, Export |
-| Progress (overlay, `g p`) | Depth on demand | Level and XP, today's XP, 14-day strip, streak and freezes, domain bars, calibration (Sure and Not sure accuracy), error causes, capstone drift, badges, mock history; settings: exam date, export, import (inline preview), reset (inline typed confirmation), content and engine versions |
+| Profile `#/profile` (`g p`) | Depth on demand | A head like a social profile (avatar, username, level and rank, then answers, lessons read and day streak as three counts); Progress: level and XP, today's XP, 14-day strip, streak and freezes, domain bars, calibration (Sure and Not sure accuracy), error causes, capstone drift, badges, mock history; Settings: account and sync, export, import (inline preview), exam date, content and engine versions, reset (inline typed confirmation) |
 | Palette (`/`, `Cmd+K`) | Find anything | Lessons, concepts, glossary, labs, actions |
 | Help (`?`) | Shortcuts | One sheet |
 
@@ -1067,7 +1073,7 @@ Single-letter keys work only inside their context, ignore case, and are off whil
 
 | Context | Keys |
 |---|---|
-| Global | `/` or `Cmd+K` palette, `?` help, `g h` Home, `g r` Review, `g m` current module, `g p` Progress, `g c` capstone, `Esc` close or back; during a boss or mock the `g` sequences, `/`, `Cmd+K` and `j`/`k` are off, `?` still opens Help, and `Esc` only closes an open sheet |
+| Global | `/` or `Cmd+K` palette, `?` help, `g h` Home, `g r` Review, `g m` current module, `g p` Profile, `g c` capstone, `Esc` close or back; during a boss or mock the `g` sequences, `/`, `Cmd+K` and `j`/`k` are off, `?` still opens Help, and `Esc` only closes an open sheet |
 | Home and Module | `Enter` Next or open, `j`/`k` move |
 | Lesson | `[` `]` previous or next lesson, `c` jump to the check |
 | Runner | `1` to `6` choose (toggle in multi), `Enter` Check (Not sure), `Shift+Enter` Sure, `Enter` Next after feedback, `e` expand all whys (after feedback only), `o` open the note at the evidence, `!` report |
@@ -1080,11 +1086,11 @@ Single-letter keys work only inside their context, ignore case, and are off whil
 - **First run:**
   - Hexes are outlines and readiness shows "-".
   - Next reads `Start Module 1: Welcome to AWS Cloud Practitioner Essentials`.
-  - One line reads `Progress lives in this browser. Import a backup`.
+  - One line reads `Progress saves to your account. Import a backup`.
   - There is no tour.
 - **Exam date question:** after the Module 1 lessons are read, Home shows once `No exam date yet. The plan targets Sat 14 Nov.` with a date field prefilled with that date and a dismiss control.
   - The date comes from `TARGET_EXAM_DATE` in `src/app/config.ts`, so the copy never drifts from the plan in 10.2.
-  - Setting it writes a `settings` event; dismissing it writes `examAsk: dismissed` to `kv`, and the date stays editable in Progress.
+  - Setting it writes a `settings` event; dismissing it writes `examAsk: dismissed` to `kv`, and the date stays editable on Profile.
 - **Empty states:**
   - Review: `Nothing due. Next: 6 concepts in 5 h.`
   - Lightning: `Opens after 20 concepts settle.`
@@ -1092,10 +1098,11 @@ Single-letter keys work only inside their context, ignore case, and are off whil
   - Mock: `4 exam forms. Best after about 7 bosses.`
   - Missions: `Start with Mission 0: Guardrails.`
 - **Mobile:**
-  - Single column, with the top bar reduced to `18 · 9d · Business+`.
+  - Single column, with the top bar reduced to `9d · Business+` and the bottom tab bar holding the rest (7.2).
+  - The page uses the whole iPhone screen (`viewport-fit=cover`): the tab bar clears the home indicator, and the bars and the page keep clear of the notch in landscape.
   - The 4-5-4 hex map fits 360 px.
   - Options are full width and at least 44 px tall.
-  - Check and Sure sit in a sticky bottom bar.
+  - Check and Sure sit in a sticky bottom bar, which rides on top of the tab bar.
   - Lab panes stack vertically.
   - Mocks work on a phone.
 - **Accessibility:**
@@ -1191,6 +1198,21 @@ type Event = Base & (
 | Unknown ids (an old backup against new content, or the reverse) | Kept, counted in diagnostics as "12 events refer to newer content", never thrown |
 | Lab edited | Completions record the lab `rev`, and an edit never revokes one |
 | Note edited by the notes workflow | `pnpm content:validate --demote` sets questions whose evidence lines no longer match to `draft`, so the live-only rules pass and the note edit can be committed; the drafts then go back through revision and re-verification |
+
+### 8.5 Accounts and sync
+
+**Decisions.**
+A login screen asks for a username and a 4-digit PIN before anything else, and Create account makes the account on the spot; the API (`api/src/index.ts`, schema in `api/schema.sql`) answers with a bearer token kept in localStorage.
+The local event log stays the source of truth, and sync carries the same data a backup holds: events are stored once by id, and kv records keep the newer `updatedAt`, except `preMigration` and `schemaVersion`, which describe one browser.
+Each sync pushes the events after a `pushedThrough` watermark and pulls the rows after a server cursor, leaving out the request's own writes; when the server's event count differs from the browser's, the next sync pushes the whole log once.
+A reset or a Replace import resets the account to a new epoch first, so every other device drops its old log instead of uploading it again.
+The admin page (`#/admin`, usernames in `ADMINS`) replays each user's log with `derive` and the memory engine, so it always agrees with the user's own Home and Profile.
+The PIN is salted and hashed, but 10,000 values cannot resist an offline guess, so the API locks a username for 15 minutes after 5 wrong PINs in a row, and an admin can set a new PIN.
+
+- Logging out syncs first, asks before dropping changes that could not reach the server, then clears the local log.
+- A browser holding a log from before accounts adds it to the first account that logs in there.
+- The initial bundle gains only `src/app/session.ts`; the login screen, sync and the admin page load through `import()`.
+- The CSP's `connect-src` names the API origin (`api/origin.ts`), and the end-to-end tests run the API's real handler over `node:sqlite` in place of D1.
 
 ## 9 Testing and quality
 
