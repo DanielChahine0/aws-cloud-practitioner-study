@@ -135,9 +135,9 @@ describe('keyCommand', () => {
     expect(keyCommand(key(']'), ctx({ route: { kind: 'module', module: 1 } }))).toBeNull();
   });
 
-  it('opens Progress with g then p, in either case', () => {
-    expect(keyCommand(key('p'), ctx({ gAt: 9_500 }))).toEqual({ kind: 'progress' });
-    expect(keyCommand(key('P'), ctx({ gAt: 9_500 }))).toEqual({ kind: 'progress' });
+  it('goes to Profile with g then p, in either case', () => {
+    expect(keyCommand(key('p'), ctx({ gAt: 9_500 }))).toEqual({ kind: 'navigate', hash: '#/profile' });
+    expect(keyCommand(key('P'), ctx({ gAt: 9_500 }))).toEqual({ kind: 'navigate', hash: '#/profile' });
     expect(keyCommand(key('p'), ctx({ gAt: 8_000 }))).toBeNull();
     expect(keyCommand(key('p'), ctx())).toBeNull();
   });
@@ -280,7 +280,7 @@ describe('the capstone and current module keys', () => {
     expect(rows.slice(2, 7)).toEqual([
       'g then h: Home',
       'g then r: Review',
-      'g then p: Progress',
+      'g then p: Profile',
       'g then c: Capstone',
       'g then m: Current module',
     ]);

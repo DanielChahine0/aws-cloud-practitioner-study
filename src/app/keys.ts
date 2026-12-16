@@ -34,7 +34,6 @@ export interface KeyContext {
 export type KeyCommand =
   | { kind: 'palette' }
   | { kind: 'help' }
-  | { kind: 'progress' }
   | { kind: 'close-term' }
   /** Close the open sheet; only an exam asks for this, because Escape there never goes up a level. */
   | { kind: 'close-sheet' }
@@ -101,7 +100,7 @@ export function keyCommand(input: KeyInput, ctx: KeyContext): KeyCommand | null 
     case 'h':
       return gPending(input, ctx) ? { kind: 'navigate', hash: '#/' } : null;
     case 'p':
-      return gPending(input, ctx) ? { kind: 'progress' } : null;
+      return gPending(input, ctx) ? { kind: 'navigate', hash: toHash({ kind: 'profile' }) } : null;
     case 'r':
       return gPending(input, ctx) ? { kind: 'navigate', hash: toHash({ kind: 'review' }) } : null;
     case 'Enter':

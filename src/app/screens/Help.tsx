@@ -23,7 +23,13 @@ export function Help() {
       onMouseDown={(event) => closeOnBackdrop(event.currentTarget, event)}
     >
       <div class="sheet-body">
-        <h2 id="help-title">Keyboard shortcuts</h2>
+        {/*
+         * The title takes the focus, not Close: Close ends a list taller than a short screen, and opening the dialog
+         * would scroll it there and hide the start of the list.
+         */}
+        <h2 id="help-title" tabIndex={-1} autofocus>
+          Keyboard shortcuts
+        </h2>
         <table class="keys">
           <thead>
             <tr>

@@ -91,9 +91,6 @@ export function useKeyboard(): void {
         case 'help':
           overlay.value = 'help';
           break;
-        case 'progress':
-          overlay.value = 'progress';
-          break;
         case 'close-term':
           closeTerm();
           break;

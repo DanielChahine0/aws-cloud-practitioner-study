@@ -11,7 +11,7 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { keys: ['?'], joiner: '', action: 'This help' },
   { keys: ['g', 'h'], joiner: 'then', action: 'Home' },
   { keys: ['g', 'r'], joiner: 'then', action: 'Review' },
-  { keys: ['g', 'p'], joiner: 'then', action: 'Progress' },
+  { keys: ['g', 'p'], joiner: 'then', action: 'Profile' },
   { keys: ['g', 'c'], joiner: 'then', action: 'Capstone' },
   { keys: ['g', 'm'], joiner: 'then', action: 'Current module' },
   { keys: ['Enter'], joiner: '', action: 'Next (Home)' },
