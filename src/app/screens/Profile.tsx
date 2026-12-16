@@ -264,7 +264,14 @@ function LevelAndStreak() {
 function ExamDate() {
   const current = memory.value?.examDate ?? null;
   const [date, setDate] = useState(current ?? '');
-  useEffect(() => setDate(current ?? ''), [current]);
+  // The field follows the saved date when it changes (Save, Clear, a sync from another device), never on mount: the
+  // mount effect runs a frame after the field appears and would wipe a date typed in that gap.
+  const shown = useRef(current);
+  useEffect(() => {
+    if (shown.current === current) return;
+    shown.current = current;
+    setDate(current ?? '');
+  }, [current]);
   const valid = ISO_DAY.test(date);
   return (
     <>
