@@ -5,9 +5,14 @@
   box-sizing: border-box;
 }
 
-/* Whatever focus or an anchor scrolls to stays clear of the sticky 44 px top bar. */
+/*
+ * Whatever focus or an anchor scrolls to stays clear of the sticky 44 px top bar. iOS keeps its own text size in
+ * landscape instead of enlarging it.
+ */
 html {
   scroll-padding-top: 52px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -626,6 +631,10 @@ dialog.sheet {
   margin-top: 0;
 }
 
+#help-title:focus {
+  outline: none;
+}
+
 .keys {
   width: 100%;
   margin: 0 0 16px;
@@ -1111,13 +1120,9 @@ tr.evidence > :first-child {
   margin: 0 0 16px;
 }
 
-/* Progress overlay */
-.sheet-body h3 {
+/* Profile (spec 7.3): the section headings and the action rows. */
+.profile h3 {
   margin-top: 20px;
-}
-
-.progress-summary {
-  font-size: 1.0625rem;
 }
 
 .sheet-actions {
@@ -1185,17 +1190,19 @@ tr.evidence > :first-child {
 }
 
 /*
- * The line sits on the top bar's bottom border, under the page column's text: 16 px in from each side on a phone,
- * and at most 68ch wide, centred, on a wider screen, so it starts under CCP and ends under Search.
+ * The line sits on the top bar's bottom border, under the page column's text, so it starts under CCP and ends under
+ * Search: in from each side by the page gutters, and on a wider screen as wide as the column's text, centred.
  */
 .level-line {
   position: absolute;
-  right: 16px;
+  right: var(--gutter-right);
   bottom: -1px;
-  left: 16px;
-  max-width: 68ch;
+  left: var(--gutter-left);
+  max-width: calc(68ch + 32px - var(--gutter-left) - var(--gutter-right));
   height: 2px;
   margin: 0 auto;
+  /* Drawn over the bar's bottom edge, it must not take the taps meant for the items above it. */
+  pointer-events: none;
 }
 
 .level-fill {
@@ -1208,7 +1215,7 @@ tr.evidence > :first-child {
 .xp-flash {
   position: absolute;
   top: calc(100% + 6px);
-  right: 16px;
+  right: var(--gutter-right);
   padding: 0 6px;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -1718,11 +1725,9 @@ dialog.confirm .button {
   display: none;
 }
 
-/* On a phone the bar reads `18 · 9d · Business+` (spec 7.2): Missions waits on Home, and the rank opens Progress. */
+/* On a phone the rank shows its short name (spec 7.2). */
 @media (max-width: 480px) {
-  .rank-name,
-  .topbar .topbar-missions,
-  .topbar-stats:has(.topbar-rank) ~ .topbar-progress {
+  .rank-name {
     display: none;
   }
 
@@ -2951,4 +2956,339 @@ dialog.confirm .button {
 
 .lightning-summary .verdict {
   margin: 0 0 4px;
+}
+
+/* Accounts: the login screen, the Account section of Progress and the admin page. */
+.topbar span.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.login {
+  max-width: 26rem;
+}
+
+.login-form {
+  margin: 0 0 16px;
+}
+
+:where(.login-form) .date-field input {
+  width: 12rem;
+}
+
+.login-notice {
+  padding: 8px 12px;
+  background: var(--pane);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--update);
+  border-radius: 6px;
+}
+
+.login-error,
+.login-actions {
+  margin: 0;
+}
+
+.sync-line {
+  margin: 0 0 12px;
+}
+
+/* All ten columns fit the reading column on a desktop; a phone scrolls the table sideways instead of squeezing it. */
+.admin-table {
+  width: 100%;
+  min-width: 40rem;
+  font-size: 0.875rem;
+  border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Two-word headings wrap onto two lines, so the columns stay as narrow as their numbers. */
+.admin-table thead th {
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--muted);
+  white-space: normal;
+  vertical-align: bottom;
+}
+
+.admin-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.admin-table tbody th {
+  font-weight: 600;
+}
+
+.admin-joined {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* A fixed height, not a minimum: WebKit's menu-list select ignores min-height and drew shorter than the inputs. */
+.plan-form select {
+  height: 36px;
+  padding: 0 8px;
+  font: inherit;
+  color: var(--text);
+  background: var(--pane);
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+}
+
+/*
+ * The phone tab bar (spec 7.2): five 49 px tabs above the iPhone home indicator, icons only, like a social app's.
+ * Wider screens keep everything in the top bar.
+ */
+:root {
+  /* The whole bar above the home indicator, its 1 px top line included, like iOS's own 49 pt tab bar. */
+  --tabbar-height: 49px;
+}
+
+.tabbar {
+  display: none;
+}
+
+/* A user's avatar: the first letter of their name in a graphite circle. */
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--pane);
+  background: var(--active);
+  border-radius: 50%;
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  color: var(--text);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab:focus-visible {
+  outline-offset: -4px;
+}
+
+.tab-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The tab you are under fills its icon, and the avatar gets a ring. */
+.tab[aria-current] .fill {
+  fill: currentColor;
+}
+
+.tab[aria-current] .avatar {
+  box-shadow:
+    0 0 0 2px var(--pane),
+    0 0 0 3.5px var(--text);
+}
+
+.tab-badge {
+  position: absolute;
+  top: 5px;
+  left: calc(50% + 3px);
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  color: #ffffff;
+  background: var(--bad);
+  border: 2px solid var(--pane);
+  border-radius: 10px;
+}
+
+@media (max-width: 480px) {
+  .tabbar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 5;
+    display: flex;
+    height: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: var(--pane);
+    border-top: 1px solid var(--line);
+  }
+
+  /* The top bar keeps the brand, a live mission, the streak and the rank; the tabs hold the rest. */
+  .topbar .topbar-missions,
+  .topbar .topbar-profile,
+  .topbar .search,
+  .topbar-due,
+  .topbar-sep-due {
+    display: none;
+  }
+
+  .topbar-stats {
+    margin-left: auto;
+  }
+
+  /* The page ends above the tab bar, and whatever focus scrolls to stays clear of it. */
+  html:has(.tabbar) {
+    scroll-padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + 8px);
+  }
+
+  body:has(.tabbar) .page {
+    padding-bottom: calc(64px + var(--tabbar-height) + env(safe-area-inset-bottom));
+  }
+
+  /* The sticky Check and lab bars ride on top of the tab bar, which already clears the home indicator. */
+  body:has(.tabbar) .submit-bar,
+  body:has(.tabbar) .lab-actions {
+    bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+    padding-bottom: 8px;
+  }
+}
+
+/*
+ * An iPhone on its side puts the notch at a side: the page gutters grow to clear it, and everything that lines up
+ * with the page column (the bars, the level line, the XP flash) takes the same two gutters.
+ */
+:root {
+  --gutter-left: max(16px, env(safe-area-inset-left));
+  --gutter-right: max(16px, env(safe-area-inset-right));
+}
+
+.topbar-inner,
+.page,
+.banner {
+  padding-right: var(--gutter-right);
+  padding-left: var(--gutter-left);
+}
+
+/*
+ * A fingertip needs 44 px (spec 7.5). On a touch screen the 36 px buttons and fields grow to 44, and the small
+ * text controls get an invisible 44 px hit area around them, so nothing moves. Inline links and terms in running
+ * text keep their line, as WCAG allows.
+ */
+@media (hover: none) {
+  .button,
+  .date-field input,
+  .report-reasons label {
+    min-height: 44px;
+  }
+
+  /* WebKit's menu-list select ignores min-height, so this one takes a fixed height, as on a desktop. */
+  .plan-form select {
+    height: 44px;
+  }
+
+  .topbar a,
+  .topbar-button,
+  .search,
+  .crumbs a,
+  .link-button,
+  .sheet-actions > a,
+  .review summary {
+    position: relative;
+  }
+
+  .topbar a::after,
+  .topbar-button::after,
+  .search::after,
+  .crumbs a::after,
+  .link-button::after,
+  .sheet-actions > a::after,
+  .review summary::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    content: "";
+    translate: -50% -50%;
+  }
+}
+
+/* Profile (spec 7.3): the head reads like a profile in a social app, then Progress and Settings. */
+.profile-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 20px;
+  align-items: center;
+  margin: 8px 0 24px;
+}
+
+.avatar-large {
+  width: 80px;
+  height: 80px;
+  font-size: 2.25rem;
+}
+
+.profile-who {
+  min-width: 0;
+}
+
+.profile-who h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-standing {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.profile-stats {
+  display: flex;
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+/* The number on top and its word under it; the markup keeps the word first, so a screen reader says `answers 12`. */
+.profile-stats > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  align-items: center;
+}
+
+.profile-stats dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--active);
+}
+
+.profile-stats dt {
+  font-size: 0.875rem;
+  color: var(--muted);
 }
