@@ -22,7 +22,8 @@ export const kvRecords = signal<Readonly<KvRecords>>({});
 export const storeReady = signal(false);
 export const saveError = signal<string | null>(null);
 
-const refs = computed<ContentRefs | null>(() => {
+/** What the shipped content knows, for replays: this browser's own and, on the admin page, every user's. */
+export const contentRefs = computed<ContentRefs | null>(() => {
   const idx = index.value;
   if (idx === null) return null;
   return {
@@ -36,9 +37,9 @@ const refs = computed<ContentRefs | null>(() => {
   };
 });
 
-export const progress = computed(() => derive(events.value, refs.value));
+export const progress = computed(() => derive(events.value, contentRefs.value));
 
-/** The time of the last export, from kv, or null; here rather than in the lazily loaded Progress overlay, for Home. */
+/** The time of the last export, from kv, or null; here rather than in the lazily loaded Profile page, for Home. */
 export function lastExportAt(): string | null {
   const value = kvRecords.value[KV_KEYS.lastExportAt]?.value;
   return typeof value === 'string' ? value : null;
@@ -182,8 +183,11 @@ export async function replaceAll(backup: BackupData): Promise<number> {
   return next.length;
 }
 
-/** Merges a backup into the log by event id and into kv by `updatedAt`; returns the number of new events. */
-export async function mergeIn(backup: BackupData): Promise<number> {
+/**
+ * Merges a backup, or what a sync pulled, into the log by event id and into kv by `updatedAt`; returns the number of
+ * new events.
+ */
+export async function mergeIn(backup: Pick<BackupData, 'events' | 'kv'>): Promise<number> {
   const known = new Set(events.value.map((e) => e.id));
   const added = backup.events.filter((e) => !known.has(e.id));
   const kv = mergeKv(kvRecords.value, backup.kv);
