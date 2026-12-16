@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
+import { API_ORIGIN } from './api/origin.ts';
 import { workersNow } from './scripts/lib/workers.ts';
 
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
@@ -7,7 +8,7 @@ const { version } = JSON.parse(readFileSync(new URL('./package.json', import.met
 };
 
 export default defineConfig({
-  define: { __APP_VERSION__: JSON.stringify(version) },
+  define: { __APP_VERSION__: JSON.stringify(version), __API_ORIGIN__: JSON.stringify(API_ORIGIN) },
   test: {
     include: [
       'tests/unit/**/*.test.ts',

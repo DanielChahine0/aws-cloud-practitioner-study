@@ -43,7 +43,7 @@ Resources:
         Comment: The CSP of scripts/csp.ts plus HSTS, nosniff, DENY framing and no referrer.
         SecurityHeadersConfig:
           ContentSecurityPolicy:
-            ContentSecurityPolicy: "default-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'"
+            ContentSecurityPolicy: "default-src 'self'; img-src 'self' data:; connect-src 'self' https://ccp-study-api.chahinedaniel0.workers.dev; frame-ancestors 'none'"
             Override: true
           StrictTransportSecurity:
             AccessControlMaxAgeSec: 63072000
