@@ -1,6 +1,9 @@
 /** Helpers that read live questions from the built site and answer them, shared by the practice and memory tests. */
 import { expect, type Page } from '@playwright/test';
 import type { QuestionView } from '../../schemas/chunks.ts';
+import type { NewEvent } from '../../schemas/events.ts';
+import { timelineOf } from '../fixtures/events.ts';
+import { seedEvents } from './helpers.ts';
 
 /** The live questions of a module, read the way the app reads them: the index named in the page, then the chunk. */
 export async function chunkFor(page: Page, module: number): Promise<QuestionView[]> {
@@ -75,4 +78,33 @@ export async function finishByClicking(page: Page, questions: readonly QuestionV
     await page.getByRole('button', { name: /^Next/ }).click();
     await expect(page.locator('.verdict')).toHaveCount(0);
   }
+}
+
+/** Seeds one wrong Not sure answer three days ago, which rates Again, so one concept is due now. */
+export async function seedOneDue(page: Page): Promise<void> {
+  const [q] = await chunkFor(page, 3);
+  if (q === undefined) throw new Error('Module 3 has no live questions');
+  const ago = (minutes: number): string =>
+    new Date(Date.now() - (3 * 24 * 60 - minutes) * 60_000).toISOString();
+  const sid = `01K7${'0'.repeat(20)}TB`;
+  const items: (readonly [string, NewEvent])[] = [
+    [ago(0), { t: 'session', sid, mode: 'check', phase: 'start', seed: 1, scope: q.note, qids: [q.id] }],
+    [
+      ago(1),
+      {
+        t: 'answer',
+        sid,
+        mode: 'check',
+        qid: q.id,
+        qv: q.version,
+        concept: q.concept,
+        picked: ['z'],
+        correct: false,
+        sure: false,
+        ms: 5000,
+      },
+    ],
+    [ago(2), { t: 'session', sid, mode: 'check', phase: 'submit', seed: 1 }],
+  ];
+  await seedEvents(page, timelineOf(items));
 }

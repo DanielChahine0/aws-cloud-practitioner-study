@@ -1,10 +1,24 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Locator, type Page, test } from '@playwright/test';
 import type { StudyEvent } from '../../schemas/events.ts';
 import { SCHEMA_VERSION } from '../../schemas/version.ts';
 import { DB_NAME, STORES } from '../../src/store/idb.ts';
+import { API_URL, expect, type Locator, type Page, test } from './fixtures.ts';
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+/**
+ * True for WebKit's report of a sync request that a page unload cut off. Hiding the page starts a sync, so a reload
+ * or a navigation can cut one off, which is harmless: the next page load syncs again. Chromium reports no such line,
+ * so a real CORS problem still fails there.
+ */
+export function isCutOffSync(message: string, browserName: string): boolean {
+  const host = new URL(API_URL).host;
+  return (
+    browserName === 'webkit' &&
+    message.includes(`${host}/`) &&
+    message.endsWith('due to access control checks.')
+  );
+}
 
 /**
  * Fails every test of the calling file on a console error or an uncaught page error; a CSP violation shows up
@@ -12,13 +26,15 @@ const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
  */
 export function failOnPageProblems(): void {
   let problems: string[] = [];
-  test.beforeEach(({ page }) => {
+  test.beforeEach(({ page, browserName }) => {
     problems = [];
     page.on('console', (message) => {
-      if (message.type() === 'error') problems.push(`console error: ${message.text()}`);
+      if (message.type() === 'error' && !isCutOffSync(message.text(), browserName)) {
+        problems.push(`console error: ${message.text()}`);
+      }
     });
     page.on('pageerror', (error) => {
-      problems.push(`page error: ${error.message}`);
+      if (!isCutOffSync(error.message, browserName)) problems.push(`page error: ${error.message}`);
     });
   });
   test.afterEach(() => {
@@ -28,6 +44,39 @@ export function failOnPageProblems(): void {
 
 export const h1 = (page: Page, name: string): Locator =>
   page.getByRole('heading', { level: 1, name, exact: true });
+
+/** True at phone width (480 px and narrower), where the tab bar holds Missions, the due count, Search and Profile. */
+export const onPhone = (page: Page): boolean =>
+  (page.viewportSize()?.width ?? Number.POSITIVE_INFINITY) <= 480;
+
+/**
+ * The due count: the top bar's review button on a wide screen, the Review tab with its badge on a phone. Either shows
+ * a count only while something is due, so with nothing due this finds nothing.
+ */
+export function dueControl(page: Page): Locator {
+  return onPhone(page)
+    ? page.getByRole('link', { name: /^Review, \d+ due$/ })
+    : page.getByRole('button', { name: /^\d+ due: / });
+}
+
+/** The name of dueControl with `due` concepts due. */
+export function dueName(page: Page, due: number): string {
+  return onPhone(page)
+    ? `Review, ${due} due`
+    : `${due} due: ${due} ${due === 1 ? 'concept' : 'concepts'}, start a review`;
+}
+
+/**
+ * Opens Profile the way a reader would: the top bar's Profile link on a wide screen, the Profile tab on a phone, where
+ * the top bar hides its link. Only one of the two is ever visible, so the name finds the right one. Returns the page's
+ * main column, once the Settings section has rendered.
+ */
+export async function openProfile(page: Page): Promise<Locator> {
+  await page.getByRole('link', { name: 'Profile', exact: true }).click();
+  const main = page.locator('main');
+  await expect(main.getByRole('heading', { level: 2, name: 'Settings' })).toBeVisible();
+  return main;
+}
 
 /**
  * Scans the settled page with axe. With `redact`, each finding names only the rule, its help text and the node
