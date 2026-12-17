@@ -1,9 +1,8 @@
 import { nextRankLine } from '../../../engine/ranks.ts';
 import { rank, rankFacts, ranks, readinessNow } from '../../memory.ts';
 import { storeReady } from '../../progress.ts';
-import { rankLine } from '../../progress-lines.ts';
 
-/** The shown rank and what the next one needs (spec 3.4). */
+/** The shown rank, under a Rank heading that names it, and what the next one needs (spec 3.4). */
 export function RankSection() {
   const shown = rank.value;
   if (!storeReady.value || shown === null) return null;
@@ -13,7 +12,7 @@ export function RankSection() {
   return (
     <>
       <h3>Rank</h3>
-      <p class="progress-line">{rankLine(shown.name)}</p>
+      <p class="progress-line">{shown.name}</p>
       {next !== null && <p class="muted">{next}</p>}
     </>
   );

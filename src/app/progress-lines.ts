@@ -127,11 +127,6 @@ export function mockLine(a: MockAttempt): string {
   return `${name} · ${examDateLabel(a.day)} · ${scoreOf(a.correct, a.total)}`;
 }
 
-/** `Rank Business Support+`. */
-export function rankLine(name: string): string {
-  return `Rank ${name}`;
-}
-
 /** `Memory 58 · Mock 66`, with `Mock -` before the first unseen mock (spec 3.9). */
 export function memoryMockLine(memory: number, mock: number | null): string {
   return `Memory ${percent(memory)} · Mock ${mock === null ? '-' : percent(mock)}`;

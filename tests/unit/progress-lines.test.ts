@@ -12,7 +12,6 @@ import {
   memoryMockLine,
   mockLine,
   RESET_WORD,
-  rankLine,
 } from '../../src/app/progress-lines.ts';
 import type { AnswerRecord } from '../../src/engine/replay.ts';
 
@@ -148,8 +147,7 @@ describe('Progress lines', () => {
     );
   });
 
-  it('writes the rank, memory and mock, and domain lines', () => {
-    expect(rankLine('Business Support+')).toBe('Rank Business Support+');
+  it('writes the memory and mock, and domain lines', () => {
     expect(memoryMockLine(0.587, 0.66)).toBe('Memory 58 · Mock 66');
     expect(memoryMockLine(0.587, null)).toBe('Memory 58 · Mock -');
     expect(domainValue(0.629)).toBe(62);

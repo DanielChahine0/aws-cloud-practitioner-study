@@ -2,7 +2,7 @@ import type { ContentIndex } from '../../../../schemas/chunks.ts';
 import { studyDay } from '../../../engine/day.ts';
 import { goNoGo } from '../../../engine/readiness.ts';
 import { now } from '../../clock.ts';
-import { goNoGoLine, readinessLine } from '../../home.ts';
+import { goNoGoLine, readinessValue } from '../../home.ts';
 import { memory, readinessNow } from '../../memory.ts';
 import { domainValue, memoryMockLine } from '../../progress-lines.ts';
 
@@ -18,7 +18,7 @@ export function ReadinessSection({ idx }: { idx: ContentIndex }) {
   return (
     <>
       <h3>Readiness</h3>
-      <p class="progress-line readiness-line">{readinessLine(r)}</p>
+      <p class="progress-line readiness-line">{readinessValue(r)}</p>
       <p class="muted">{memoryMockLine(r.memory, r.mock)}</p>
       <ul class="readiness-bars">
         {idx.blueprint.domains.map((d) => {

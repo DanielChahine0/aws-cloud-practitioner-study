@@ -219,11 +219,14 @@ export function examAskDue(args: {
 
 /** `Readiness 62  Close` (spec 7.2); the number is floored, so a shown 80 always means at least 0.80. */
 export function readinessLine(r: Readiness): string {
-  if (r.value === null) return 'Readiness -';
+  return `Readiness ${readinessValue(r)}`;
+}
+
+/** The readiness line without its name, for Profile, where a Readiness heading names it: `62  Close`, or `-`. */
+export function readinessValue(r: Readiness): string {
+  if (r.value === null) return '-';
   const shown = Math.floor(100 * r.value);
-  return r.capped
-    ? `Readiness ${shown}  capped until your first unseen mock`
-    : `Readiness ${shown}  ${r.label}`;
+  return r.capped ? `${shown}  capped until your first unseen mock` : `${shown}  ${r.label}`;
 }
 
 /** The link under the readiness line to a focus quiz on the weakest task statement (spec 3.9). */
