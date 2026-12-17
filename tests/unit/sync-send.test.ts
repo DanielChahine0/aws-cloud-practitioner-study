@@ -11,6 +11,7 @@ import type { Mode, NewEvent } from '../../schemas/events.ts';
 import { ADR_KEY_PREFIX, KV_KEYS } from '../../src/store/kv.ts';
 import { memoryEnv } from '../fixtures/d1.ts';
 import { SID } from '../fixtures/events.ts';
+import { turnUntil } from '../fixtures/turns.ts';
 
 type Sync = typeof import('../../src/app/sync.ts');
 type Progress = typeof import('../../src/app/progress.ts');
@@ -84,12 +85,9 @@ function release(): void {
  */
 async function settle(): Promise<void> {
   await vi.advanceTimersByTimeAsync(0);
-  for (let i = 0; i < 200; i += 1) {
-    await new Promise((resolve) => setImmediate(resolve));
-    const busy = sync.syncStatus.value.phase === 'syncing';
-    if (inFlight === held.length && (held.length > 0 || !busy)) return;
-  }
-  throw new Error('the sync never settled');
+  const quiet = (): boolean =>
+    inFlight === held.length && (held.length > 0 || sync.syncStatus.value.phase !== 'syncing');
+  if (!(await turnUntil(quiet))) throw new Error('the sync never settled');
 }
 
 /** Starts the sync and lets its first sync finish; `sent` then holds only what came after. */

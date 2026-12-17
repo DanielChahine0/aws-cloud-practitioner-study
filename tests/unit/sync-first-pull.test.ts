@@ -9,6 +9,7 @@ import { handle } from '../../api/src/index.ts';
 import type { SessionReply } from '../../api/src/protocol.ts';
 import { API_TIMEOUT_MS } from '../../src/app/api.ts';
 import { memoryEnv } from '../fixtures/d1.ts';
+import { turnUntil } from '../fixtures/turns.ts';
 
 type Sync = typeof import('../../src/app/sync.ts');
 
@@ -56,11 +57,8 @@ function fakeFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Re
 /** Lets the sync run until it is idle, failed, or waiting on a server that never answers. */
 async function flush(): Promise<void> {
   await vi.advanceTimersByTimeAsync(0);
-  for (let i = 0; i < 200; i += 1) {
-    await new Promise((resolve) => setImmediate(resolve));
-    if (sync.syncStatus.value.phase !== 'syncing' || hanging > 0) return;
-  }
-  throw new Error('the sync never settled');
+  const quiet = (): boolean => sync.syncStatus.value.phase !== 'syncing' || hanging > 0;
+  if (!(await turnUntil(quiet))) throw new Error('the sync never settled');
 }
 
 /** Moves the clock by `ms`, lets what that started finish, and returns how many /sync requests went meanwhile. */
