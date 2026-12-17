@@ -56,9 +56,9 @@ It serves the own-words notes in `resources/` as a reader with search, glossary 
 Lesson checks, module quizzes and daily reviews let Dani practise every module with saved progress, offline too, and labs arrive phase by phase.
 The design is `docs/superpowers/specs/2026-10-09-aws-cpe-study-site-design.md`, and the implementation plans live in `docs/superpowers/plans/`.
 
-| Studying | Running it | Content |
-|---|---|---|
-| [Daily reviews](#daily-reviews) · [Exams](#exams) · [Labs](#labs) · [Configure and Simulate labs](#configure-and-simulate-labs) · [Place, Trace and Investigate labs](#place-trace-and-investigate-labs) · [Incidents and lightning](#incidents-and-lightning) · [Missions](#missions) · [Capstone](#capstone) · [Progress and backups](#progress-and-backups) · [Offline](#offline) | [Setup](#setup) · [Commands](#commands) · [Accounts](#accounts) · [Deploying](#deploying) | [Questions](#questions) · [Course text stays out](#course-text-stays-out) |
+- **Studying:** [Daily reviews](#daily-reviews) · [Exams](#exams) · [Labs](#labs) · [Configure and Simulate labs](#configure-and-simulate-labs) · [Place, Trace and Investigate labs](#place-trace-and-investigate-labs) · [Incidents and lightning](#incidents-and-lightning) · [Missions](#missions) · [Capstone](#capstone) · [Progress and backups](#progress-and-backups) · [Offline](#offline)
+- **Running it:** [Setup](#setup) · [Commands](#commands) · [Accounts](#accounts) · [Deploying](#deploying)
+- **Content:** [Questions](#questions) · [Course text stays out](#course-text-stays-out)
 
 ## Commands
 

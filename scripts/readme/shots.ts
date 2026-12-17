@@ -149,10 +149,18 @@ const heading =
   async (page: Page) =>
     page.getByRole('heading', { level, name, exact: true }).waitFor();
 
-async function shoot(page: Page, file: string): Promise<Buffer> {
+async function shoot(
+  page: Page,
+  file: string,
+  clip?: { x: number; y: number; width: number; height: number },
+) {
   // The pointer rests off the page, so no card shows its hover outline.
   await page.mouse.move(0, 0);
-  const png = await page.screenshot({ animations: 'disabled', caret: 'hide' });
+  const png = await page.screenshot({
+    animations: 'disabled',
+    caret: 'hide',
+    ...(clip === undefined ? {} : { clip }),
+  });
   writeFileSync(join(OUT, file), png);
   console.log(`wrote docs/images/${file}`);
   return png;
@@ -181,7 +189,12 @@ async function place(page: Page, card: string, bucket: string): Promise<void> {
 
 const DESKTOP = { viewport: { width: 1280, height: 800 } };
 /** The feature shots are taller, so a checked answer shows both explanations whatever order its options take. */
-const FEATURE = { viewport: { width: 1280, height: 1024 } };
+const FEATURE = { viewport: { width: 1280, height: 1024 }, deviceScaleFactor: 2 };
+/**
+ * The site's 686-pixel column and a margin either side, so the README's half-width cells show its text at a readable
+ * size; 1000 pixels down holds a checked answer's two explanations and its Next button.
+ */
+const COLUMN = { x: 265, y: 0, width: 750, height: 1000 };
 /** An iPhone 13's whole screen, as the site runs when added to the Home Screen; Playwright's preset leaves room for Safari's bars. */
 const PHONE = { ...devices['iPhone 13'], viewport: { width: 390, height: 844 } };
 
@@ -198,7 +211,7 @@ async function desktopShots(browser: Browser): Promise<Buffer> {
     });
     await page.locator('.prose button.term').first().click();
     await page.getByRole('dialog').waitFor();
-    await shoot(page, 'lesson.png');
+    await shoot(page, 'lesson.png', COLUMN);
 
     await open(page, '#/m/01/lab/lab-m01-who-patches-what', heading('Who patches what?'));
     await place(
@@ -233,14 +246,14 @@ async function desktopShots(browser: Browser): Promise<Buffer> {
       .evaluate((bucket) => {
         scrollTo(0, scrollY + bucket.getBoundingClientRect().bottom - innerHeight + 32);
       });
-    await shoot(page, 'lab.png');
+    await shoot(page, 'lab.png', COLUMN);
 
     await open(page, '#/profile', heading('Settings', 2));
-    await shoot(page, 'profile.png');
+    await shoot(page, 'profile.png', COLUMN);
 
     // Last, as it starts a check this browser would then offer to resume.
     await answerWrong(page);
-    await shoot(page, 'practice.png');
+    await shoot(page, 'practice.png', COLUMN);
   });
   return home;
 }
