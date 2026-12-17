@@ -94,11 +94,13 @@ jobs:
           retention-days: 7
 
   # One report of every shard: playwright-report/ to read failures in, and e2e-report.json for `pnpm e2e:timings`.
-  # Nothing waits for it.
+  # Nothing waits for it. It runs after a failed shard too, but not after a cancelled one: a newer push cancels the
+  # shards through their own concurrency groups, which leaves the run itself not cancelled, and the report then
+  # failed with no shard reports to merge.
   report:
     name: End-to-end report
     needs: e2e
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.e2e.result != 'cancelled' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
