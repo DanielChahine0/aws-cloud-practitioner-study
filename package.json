@@ -31,7 +31,8 @@
     "perf": "node perf/run.ts",
     "perf:pipeline": "node perf/pipeline/run.ts",
     "verify": "node scripts/parallel.ts check build && pnpm e2e",
-    "site:deploy": "node scripts/site-deploy.ts"
+    "site:deploy": "node scripts/site-deploy.ts",
+    "readme:shots": "pnpm build && node scripts/readme/shots.ts"
   },
   "dependencies": {
     "@preact/signals": "2.11.3",

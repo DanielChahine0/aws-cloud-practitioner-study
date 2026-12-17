@@ -1,9 +1,64 @@
+<div align="center">
+
 # CCP Study
+
+A study site for the AWS Certified Cloud Practitioner exam (CLF-C02).
+Own-words notes for all 13 modules, practice that comes back just before you would forget it, hands-on labs, and timed mock exams.
+
+**[Open the site](https://danielchahine0.github.io/aws-cloud-practitioner-study/)** · [What's inside](#whats-inside) · [Run it locally](#setup) · [Manual](#manual)
+
+[![Deploy to GitHub Pages](https://github.com/DanielChahine0/aws-cloud-practitioner-study/actions/workflows/pages.yml/badge.svg)](https://github.com/DanielChahine0/aws-cloud-practitioner-study/actions/workflows/pages.yml)
+![Exam CLF-C02](https://img.shields.io/badge/exam-CLF--C02-2b2b2b?style=flat-square)
+![Works offline](https://img.shields.io/badge/works-offline-2b2b2b?style=flat-square)
+![Hosting on free tiers](https://img.shields.io/badge/hosting-free%20tiers-2b2b2b?style=flat-square)
+
+<img src="docs/images/hero.png" alt="CCP Study's Home on a desktop and on a phone: the next review, a honeycomb of the 13 modules shaded by mastery, and the readiness line" width="100%">
+
+</div>
+
+## What's inside
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/lesson.png" alt="A Networking lesson with the glossary popover for the AWS Shared Responsibility Model open">
+      <p><b>Read</b><br>Own-words notes for every module, with search, glossary popovers and dated exam guide updates.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/practice.png" alt="A lesson check on AWS Lambda answered wrong, showing why the chosen answer and the right one are what they are">
+      <p><b>Practice</b><br>Lesson checks, module quizzes and daily reviews, and every answer shows why each option is right or wrong.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/lab.png" alt="The Who patches what? lab, with jobs sorted under AWS and under the cafe">
+      <p><b>Labs</b><br>Sort, configure, simulate, place, trace and investigate labs that turn a lesson into a decision.</p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/profile.png" alt="Profile with answers, lessons read, the streak, rank, readiness and the four exam domains">
+      <p><b>Progress</b><br>Readiness by exam domain, a streak, ranks and badges, all replayed from your own study log.</p>
+    </td>
+  </tr>
+</table>
+
+- **Spaced review.** Every concept you answer gets an FSRS memory card and comes back when your recall drops to about 90%.
+- **Exam practice.** A 15-question boss per module and 65-question mocks on a 90-minute clock feed a readiness score and a go/no-go line before exam day.
+- **Works anywhere.** The whole site works offline after one visit, and an account syncs your progress to every device.
+- **Real AWS.** Missions walk you through hands-on exercises in your own AWS account, cleanup and usage check included.
+- **Checked questions.** Every practice question passes a closed-book solve, a solve from the notes and a critic before it goes live.
+
+Built with Preact and signals, TypeScript and Vite, served from GitHub Pages, with accounts on a Cloudflare Worker and D1, and tested with Vitest, and with Playwright in desktop Chromium and in WebKit as an iPhone.
+
+## Manual
 
 CCP Study is a static study site for the AWS Certified Cloud Practitioner exam (CLF-C02), built for Dani and open to anyone he invites.
 It serves the own-words notes in `resources/` as a reader with search, glossary popovers and dated "Exam guide update" lines.
 Lesson checks, module quizzes and daily reviews let Dani practise every module with saved progress, offline too, and labs arrive phase by phase.
 The design is `docs/superpowers/specs/2026-10-09-aws-cpe-study-site-design.md`, and the implementation plans live in `docs/superpowers/plans/`.
+
+| Studying | Running it | Content |
+|---|---|---|
+| [Daily reviews](#daily-reviews) · [Exams](#exams) · [Labs](#labs) · [Configure and Simulate labs](#configure-and-simulate-labs) · [Place, Trace and Investigate labs](#place-trace-and-investigate-labs) · [Incidents and lightning](#incidents-and-lightning) · [Missions](#missions) · [Capstone](#capstone) · [Progress and backups](#progress-and-backups) · [Offline](#offline) | [Setup](#setup) · [Commands](#commands) · [Accounts](#accounts) · [Deploying](#deploying) | [Questions](#questions) · [Course text stays out](#course-text-stays-out) |
 
 ## Commands
 
@@ -23,6 +78,7 @@ The design is `docs/superpowers/specs/2026-10-09-aws-cpe-study-site-design.md`, 
 | `pnpm e2e:timings <report.json>` | Records each end-to-end test's duration from a Playwright JSON report, such as the CI's `e2e-report` artifact, so the CI shards split the tests evenly |
 | `pnpm content:updates` | Checks (`--check <file>`) and applies (`--apply <dir>`) the update-writer results for missing blueprint terms |
 | `pnpm site:deploy` | Runs `pnpm verify`, then publishes `dist/` to the Mission 1 bucket and refreshes CloudFront |
+| `pnpm readme:shots` | Builds the site and redraws the README's screenshots and the social preview card in `docs/images/`, from a local demo account that never reaches the real API |
 
 ## Questions
 
