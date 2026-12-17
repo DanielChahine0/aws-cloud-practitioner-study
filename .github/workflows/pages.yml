@@ -252,6 +252,7 @@ jobs:
             index:org.opencontainers.image.description=A study site for the AWS Certified Cloud Practitioner exam (CLF-C02)
             index:org.opencontainers.image.source=https://github.com/${{ github.repository }}
       - run: scripts/release/notes.sh "$VERSION" "$GITHUB_SHA" > notes.md
-      - run: gh release create "v$VERSION" --target "$GITHUB_SHA" --notes-file notes.md
+      # Without a title GitHub shows the tag and the subject of the commit it points at.
+      - run: gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}
