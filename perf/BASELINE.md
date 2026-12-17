@@ -4,6 +4,7 @@ This is the first full run of `pnpm perf` (`perf/results/before.json`), taken on
 Other agents' builds shared the Mac during it, which slowed its CPU-bound figures up to five times; perf/RESULTS.md compares a before and an after measured back to back on the idle Mac, which supersede these figures where they differ.
 It times the site and its accounts API end to end, ranks where the time goes, and estimates how fast each flow could get.
 `perf/README.md` says how to run it again; `pnpm perf report perf/results/before.json perf/results/after.json` compares a later run with this one.
+Commit IDs here are from before master was split on 2026-12-17; perf/RESULTS.md maps them to the current ones.
 
 ## Summary
 

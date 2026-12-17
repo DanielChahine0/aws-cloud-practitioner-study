@@ -3,6 +3,7 @@
 The build, test and deploy pipeline, timed step by step and end to end before any optimization, on 2026-12-16.
 Local numbers are from this Mac at commit 9cfd939 plus the uncommitted `perf/` work; CI numbers are every GitHub Actions run of the repository.
 The raw data is `perf/results/pipeline-before.json`: every sample, every CI attempt, every e2e test and Vitest file.
+Commit IDs here are from before master was split on 2026-12-17; perf/RESULTS.md maps them to the current ones.
 
 ## Reproduce
 

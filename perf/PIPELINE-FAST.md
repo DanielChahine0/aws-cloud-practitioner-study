@@ -2,6 +2,7 @@
 
 The test, build and deploy pipeline after the changes on the `ci-speed` branch, measured against perf/PIPELINE-BASELINE.md (2026-12-16, commit 9cfd939).
 Every test still runs, on both projects, before every deploy; no test, helper, fixture or snapshot was edited, skipped, renamed or moved.
+Commit IDs here are from before master was split on 2026-12-17; perf/RESULTS.md maps them to the current ones.
 
 ## Results
 

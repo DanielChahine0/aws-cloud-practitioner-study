@@ -75,3 +75,17 @@ A placement hint that ran the Worker next to the database (`aws:us-east-1`) made
 - CI: 100x is 17.75 s, and publishing to Pages alone, with no build and no test, takes at least 26 s.
 - Locally: 100x is 1.44 s, and the longest test alone takes 5.5 s, while the whole gate needs about 570 CPU-seconds, at least 57 s on 10 cores.
 - The only way under either bound is to skip tests, which is ruled out.
+
+## Commit IDs
+
+On 2026-12-17 master's history was rewritten to split 750fe00 into 15 commits, so the IDs these files name from before then changed; the code at each is the same.
+The results files and the CI run records keep the old IDs, which are the ones measured.
+
+| Before | Now | Commit |
+| --- | --- | --- |
+| 750fe00 | f45e1ad | Add accounts, a phone tab bar and a Profile page (now c04d530 to f45e1ad) |
+| 47720ca | fbfc588 | Show the admin page's users as cards on a narrow screen |
+| 9cfd939 | de32c4b | Keep a date typed into Profile right as it opens |
+| ad628e1 | caa6b2e | Send each change at once, and answer each API request in one round trip |
+| 4e1d4ff | 2b67c16 | Run the gate's checks at the same time, and split CI's tests across two Macs |
+| f30aa08 | 8b6e30d | Add the speed harness, and the before and after it measured |
