@@ -1,6 +1,13 @@
-# Publishes the site to GitHub Pages on every push to master, once the full gate passes.
-# macOS, because the visual baselines in tests/e2e/__screenshots__ were drawn with macOS fonts.
-# The region is set to en_CA, because native date inputs follow it and the baselines show YYYY-MM-DD.
+# Publishes the site to GitHub Pages on every push to master, once the full gate passes: the same checks as
+# `pnpm verify`, split into jobs that run at the same time (perf/PIPELINE-FAST.md).
+# - checks: `pnpm check` (typecheck, Biome, content:validate and the unit tests) on Linux, where nothing needs macOS.
+# - e2e: two macOS runners, each building the site and running half of the end-to-end tests on one worker, split by
+#   recorded test time (scripts/e2e/shards.ts). GitHub's macOS arm64 runners are often short, and in practice it hands
+#   this account one or two at a time, so every job past two waits 10 minutes or more, or is never picked up. macOS,
+#   because the visual baselines in tests/e2e/__screenshots__ were drawn with macOS fonts; the region is en_CA, because
+#   native date inputs follow it and the baselines show YYYY-MM-DD.
+# - deploy: once every check and every shard has passed, publishes the build shard 1 tested, from master only.
+# Any other branch can run the gate without publishing through workflow_dispatch.
 name: Deploy to GitHub Pages
 
 on:
@@ -10,18 +17,16 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-# One deploy at a time; a newer push waits rather than cancelling one already publishing.
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: macos-latest
-    timeout-minutes: 30
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # A newer push to the same branch stops this one's checks, which it makes moot.
+    concurrency:
+      group: checks-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4
@@ -30,26 +35,117 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install chromium webkit
+      - run: pnpm check
+
+  e2e:
+    name: End-to-end ${{ matrix.shard }}
+    runs-on: macos-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    concurrency:
+      group: e2e-${{ github.ref }}-${{ matrix.shard }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v5
+      # Node and the browsers come from a cache while this image, Node and Playwright stay the same; downloading them
+      # takes about 10 and 25 seconds.
+      - id: tools
+        run: |
+          node=$(tr -d '[:space:]' < .node-version)
+          playwright=$(jq -r '.devDependencies["@playwright/test"]' package.json)
+          echo "node=$node" >> "$GITHUB_OUTPUT"
+          echo "key=e2e-tools-$ImageOS-$RUNNER_ARCH-node-$node-playwright-$playwright" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/ms-playwright
+            ${{ runner.tool_cache }}/node/${{ steps.tools.outputs.node }}
+          key: ${{ steps.tools.outputs.key }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Headless Chromium runs the headless shell, so the full Chrome is never needed; this does nothing after a cache hit.
+      - run: pnpm exec playwright install --only-shell chromium webkit
       - run: defaults write -g AppleLocale en_CA
-      - run: pnpm verify
+      - run: pnpm build
+      - run: pnpm exec playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      # Only a build whose shard passed becomes the site, so a re-run of a failed shard 1 uploads it once.
+      - if: matrix.shard == 1
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-report-${{ matrix.shard }}
+          path: blob-report/
+          retention-days: 7
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: test-results
+          name: test-results-${{ matrix.shard }}
           path: test-results/
           retention-days: 7
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+
+  # One report of every shard: playwright-report/ to read failures in, and e2e-report.json for `pnpm e2e:timings`.
+  # Nothing waits for it.
+  report:
+    name: End-to-end report
+    needs: e2e
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
         with:
-          path: dist
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: blob-report-*
+          path: blob-reports
+          merge-multiple: true
+      - run: pnpm exec playwright merge-reports --reporter=html,json blob-reports
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: e2e-report.json
+      - run: jq -c '.stats' e2e-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            playwright-report/
+            e2e-report.json
+          retention-days: 7
 
   deploy:
-    needs: build
+    needs: [checks, e2e]
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    # One deploy at a time. A newer one waits rather than stopping one already publishing, and replaces an older one
+    # that is still waiting.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        with:
+          # Asks every second, not every five, whether the deploy is live.
+          reporting_interval: 1000

@@ -114,7 +114,7 @@ The repository is local only, a pre-commit hook runs the fast checks, and hostin
 
 - The repository is local on `master` with no remote, and it already holds the notes commit (`1e0149a`, the own-words notes for all 13 modules); Phase 0 adds the site scaffold.
 - `pnpm check` is the fast gate: `tsc --noEmit`, Biome, `pnpm content:validate`, and unit and property tests.
-- `pnpm verify` is the full gate: `pnpm check`, then the build with the size budget check, then the end-to-end tests.
+- `pnpm verify` is the full gate: `pnpm check` and the build with the size budget check at the same time, then the end-to-end tests.
 - The pre-commit hook runs `pnpm check`, and `pnpm site:deploy` runs `pnpm verify` first.
 - "CI" in this spec means these two local gates.
 - The only rule that looks at history (rule 2) reads the local `HEAD` commit with `git show HEAD:<path>`, and it is skipped while `HEAD` has no content files.
@@ -133,7 +133,7 @@ The repository is local only, a pre-commit hook runs the fast checks, and hostin
   3. **Invalidation:** `/index.html`, `/` and `/sw.js`.
   4. **Prune:** hashed files that belong to neither this build nor the previous one are deleted, using a `deploys.json` manifest kept in the bucket, so a browser still holding the previous `index.html` can load its chunks.
 - Deploy refuses to run on a failing tree or with uncommitted changes.
-- NOTE: since 2026-11-14 the site is live on GitHub Pages at https://danielchahine0.github.io/aws-cloud-practitioner-study/, published by `.github/workflows/pages.yml` after `pnpm verify` passes on every push to `master`, and the CloudFront stack above stays as a second host that `pnpm site:deploy` still serves (hosting).
+- NOTE: since 2026-11-14 the site is live on GitHub Pages at https://danielchahine0.github.io/aws-cloud-practitioner-study/, published by `.github/workflows/pages.yml` after the checks of `pnpm verify` pass on every push to `master`, and the CloudFront stack above stays as a second host that `pnpm site:deploy` still serves (hosting).
 - NOTE: GitHub Pages cannot send headers, so the build writes the CSP of `scripts/csp.ts` into `index.html` as a `<meta>` tag without `frame-ancestors`; Pages sends HSTS itself but no `nosniff`, and it caches every file for 10 minutes (`max-age=600`), so `nosniff` and the per-file cache headers above apply on CloudFront only (hosting).
 
 ## 2 Content pipeline

@@ -214,6 +214,50 @@ function listFiles(root: string, isGit: boolean): string[] {
   return files.sort();
 }
 
+/** HEAD's files are read in one batch below this prefix, where every rule that compares with HEAD looks. */
+const HEAD_BATCH_PREFIX = 'content/';
+
+/**
+ * The text of every file HEAD holds under `prefix`, read with one `git ls-tree` and one `git cat-file --batch` instead
+ * of a `git show` per file, which cost R2 a process start for each of its HEAD files; null when HEAD cannot be read.
+ */
+function headFilesUnder(root: string, prefix: string): Map<string, string> | null {
+  const tree = spawnSync('git', ['ls-tree', '-r', '-z', 'HEAD', '--', prefix], {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (tree.status !== 0) return null;
+  const blobs: { oid: string; path: string }[] = [];
+  for (const entry of tree.stdout.split('\0')) {
+    // <mode> SP <type> SP <object> TAB <path>
+    const tab = entry.indexOf('\t');
+    const [, type, oid] = entry.slice(0, tab).split(' ');
+    if (tab > 0 && type === 'blob' && oid !== undefined) blobs.push({ oid, path: entry.slice(tab + 1) });
+  }
+  const files = new Map<string, string>();
+  if (blobs.length === 0) return files;
+  const batch = spawnSync('git', ['cat-file', '--batch'], {
+    cwd: root,
+    input: `${blobs.map((b) => b.oid).join('\n')}\n`,
+    maxBuffer: 1024 * 1024 * 1024,
+  });
+  if (batch.status !== 0) return null;
+  // Each object comes back as "<object> SP <type> SP <size> LF <contents> LF".
+  const out = batch.stdout;
+  let at = 0;
+  for (const { oid, path } of blobs) {
+    const lf = out.indexOf(0x0a, at);
+    const [object, type, size] = out.toString('utf8', at, lf).split(' ');
+    if (lf < 0 || object !== oid || type !== 'blob') return null;
+    const start = lf + 1;
+    const end = start + Number(size);
+    files.set(path, out.toString('utf8', start, end));
+    at = end + 1;
+  }
+  return files;
+}
+
 export function loadContext(root: string, options: { today?: string } = {}): Context {
   const errors: Finding[] = [];
   const isGit = existsSync(join(root, '.git'));
@@ -640,8 +684,13 @@ export function loadContext(root: string, options: { today?: string } = {}): Con
   notes.sort((a, b) => a.module - b.module || a.number - b.number);
 
   const allowText = read(ALLOW_FILE);
+  let headBatch: Map<string, string> | null | undefined;
   const head = (path: string): string | null => {
     if (!isGit) return null;
+    if (path.startsWith(HEAD_BATCH_PREFIX)) {
+      if (headBatch === undefined) headBatch = headFilesUnder(root, HEAD_BATCH_PREFIX);
+      if (headBatch !== null) return headBatch.get(path) ?? null;
+    }
     const result = spawnSync('git', ['show', `HEAD:${path}`], { cwd: root, encoding: 'utf8' });
     return result.status === 0 ? result.stdout : null;
   };

@@ -1,6 +1,9 @@
 import { availableParallelism } from 'node:os';
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices, type ReporterDescription } from '@playwright/test';
 import { workersNow } from './scripts/lib/workers.ts';
+
+/** GitHub Actions sets CI. A CI runner runs nothing but this job, so it may use all of its cores. */
+const CI = Boolean(process.env.CI);
 
 /**
  * The tests' own port, so a `pnpm preview` left running on 4173 never blocks `pnpm verify` or `pnpm site:deploy`.
@@ -11,6 +14,16 @@ if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65535) {
   throw new Error(`E2E_PORT must be a whole number from 1024 to 65535, not '${process.env.E2E_PORT}'`);
 }
 const BASE_URL = `http://localhost:${PORT}`;
+
+/**
+ * scripts/e2e/shards.ts splits a `--shard` run by the tests' recorded durations; on CI each shard also writes a blob
+ * report, which the workflow's report job merges into one (.github/workflows/pages.yml).
+ */
+const reporter: ReporterDescription[] = [
+  ['list'],
+  ...(CI ? [['blob'] as const] : []),
+  ['./scripts/e2e/shards.ts'],
+];
 
 /** End-to-end and accessibility tests against the production build, which `vite preview` serves with the site's CSP. */
 export default defineConfig({
@@ -23,10 +36,20 @@ export default defineConfig({
     toHaveScreenshot: { animations: 'disabled', caret: 'hide', maxDiffPixels: 100 },
   },
   forbidOnly: true,
-  // Half the cores at most, as Playwright's default, and fewer while other builds load the machine.
-  workers: workersNow(Math.max(1, Math.floor(availableParallelism() / 2))),
+  // Every test has a browser context and a fake API of its own (tests/e2e/fixtures.ts), so the tests of one file can
+  // run on different workers; workers and CI shards then share the work test by test instead of file by file.
+  fullyParallel: true,
+  // Here half the cores, and fewer while other work keeps cores busy (scripts/lib/workers.ts): on a 10-core M4 Air, 9
+  // workers ran the suite no faster than 5 and used a third more CPU (perf/RESULTS.md). On a 3-vCPU CI runner, one:
+  // next to other tests, WebKit there slowed a keyboard-driven test from about 8 s to its 30 s timeout
+  // (perf/PIPELINE-FAST.md); CI runs shards instead.
+  // Each test worker loads this file too, but only the runner reads `workers`, so only the runner watches the cores.
+  workers:
+    CI || process.env.TEST_WORKER_INDEX !== undefined
+      ? 1
+      : workersNow(Math.max(1, Math.floor(availableParallelism() / 2))),
   retries: 0,
-  reporter: 'list',
+  reporter,
   use: {
     baseURL: BASE_URL,
     trace: 'retain-on-failure',

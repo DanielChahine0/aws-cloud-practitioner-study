@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { hash } from 'node:crypto';
 import type { PackedSet } from '../../../schemas/fingerprint.ts';
 import { MASK } from './text.ts';
 
@@ -27,9 +27,27 @@ export function rangeFor(n: number): number {
   return n <= 0 ? 1 : Math.floor(n / TARGET_RATE);
 }
 
+/**
+ * Each shingle's sha256, first 4 bytes as an unsigned integer. R7 checks one shingle against many sets of different
+ * ranges, so the digest is computed once and only the modulo differs; the cache starts over past a million shingles,
+ * so a long `vite dev` session cannot grow it without end.
+ */
+const digests = new Map<string, number>();
+const MAX_DIGESTS = 1_000_000;
+
+function shingleDigest(shingle: string): number {
+  let digest = digests.get(shingle);
+  if (digest === undefined) {
+    digest = hash('sha256', shingle, 'buffer').readUInt32BE(0);
+    if (digests.size >= MAX_DIGESTS) digests.clear();
+    digests.set(shingle, digest);
+  }
+  return digest;
+}
+
 /** The shingle's sha256, first 4 bytes as an unsigned integer, modulo the range. */
 export function hashShingle(shingle: string, range: number): number {
-  return createHash('sha256').update(shingle, 'utf8').digest().readUInt32BE(0) % range;
+  return shingleDigest(shingle) % range;
 }
 
 /** The shingle that starts at each position, or null where it touches a masked word. */

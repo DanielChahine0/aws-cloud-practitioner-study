@@ -1,0 +1,49 @@
+# Re-runs the jobs of a "Deploy to GitHub Pages" run that GitHub never started. Its macOS arm64 runners are often short,
+# and after about 15 minutes without one GitHub cancels the job, which skips the deploy (perf/PIPELINE-FAST.md).
+# It re-runs only when every job that did not pass is such a job (.github/scripts/unstarted-jobs.jq), so a test failure
+# or a run cancelled by hand is never re-run; only for the newest commit of the branch; and at most twice per run.
+name: Re-run jobs GitHub never started
+
+on:
+  workflow_run:
+    workflows: [Deploy to GitHub Pages]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  rerun:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: .github/scripts
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/branches/$BRANCH" --jq .commit.sha)
+          if [ "$tip" != "$SHA" ]; then
+            echo "A newer commit is on $BRANCH, so run $RUN is not re-run."
+            exit 0
+          fi
+          jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" |
+            jq -c -f .github/scripts/unstarted-jobs.jq)
+          echo "Run $RUN, attempt $ATTEMPT: $jobs"
+          if [ "$(jq '.others | length' <<<"$jobs")" -gt 0 ]; then
+            echo "Another job did not pass, so the run is left for a person to read."
+            exit 0
+          fi
+          if [ "$(jq '.unstarted | length' <<<"$jobs")" -eq 0 ]; then
+            echo "Every job started, so there is nothing to re-run."
+            exit 0
+          fi
+          gh run rerun "$RUN" --failed --repo "$GITHUB_REPOSITORY"
+          echo "Re-ran the jobs GitHub never started: $(jq -r '.unstarted | join(", ")' <<<"$jobs")."

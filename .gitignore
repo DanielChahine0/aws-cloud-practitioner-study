@@ -10,3 +10,4 @@ test-results/
 *.tsbuildinfo
 .claude/worktrees/
 .wrangler/
+blob-report/

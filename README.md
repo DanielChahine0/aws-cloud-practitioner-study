@@ -11,8 +11,8 @@ The design is `docs/superpowers/specs/2026-10-09-aws-cpe-study-site-design.md`, 
 |---|---|
 | `pnpm dev` | Serves the site with live reload; a content error shows in the Vite overlay |
 | `pnpm preview` | Serves the last `pnpm build` on port 4173 with the production Content-Security-Policy |
-| `pnpm check` | The fast gate: typecheck, Biome, `pnpm content:validate` and the unit tests; the pre-commit hook runs it |
-| `pnpm verify` | The full gate: `pnpm check`, then the build with its size budgets, then the end-to-end and accessibility tests |
+| `pnpm check` | The fast gate: typecheck, Biome, `pnpm content:validate` and the unit tests, all at the same time; the pre-commit hook runs it |
+| `pnpm verify` | The full gate: `pnpm check` and the build with its size budgets at the same time, then the end-to-end and accessibility tests |
 | `pnpm content:validate` | Runs the validator rules switched on in `content/validate.yaml`; `--all` runs every implemented rule |
 | `pnpm content:fingerprint` | Rebuilds `content/fingerprints/` from the course source outside the repo |
 | `pnpm content:concepts` | Works on the concept registry: `--seed`, `--pending NN`, `--check <file>` and `--apply <dir>` |
@@ -20,6 +20,7 @@ The design is `docs/superpowers/specs/2026-10-09-aws-cpe-study-site-design.md`, 
 | `pnpm content:checks <command>` | Runs the agent checks: `prepare --modules 01,03` writes keyless batches, `lint <file>` checks an answer file, `grade` grades every answer |
 | `pnpm content:stamp` | Stamps each question whose three checks passed at its current hashes and sets it live; failed drafts get a `review` block |
 | `pnpm content:report` | Counts and style lines, labs included; `--coverage` lists coverage by task and missing blueprint terms, `--needs-dani` lists drafts that failed 3 check rounds, `--homed <note>` gives a note's concepts with their `live`, `open` and `need` counts, `--targets` lists the notes whose concepts still need drafts, and `--lab-targets` lists each module's concepts with their live practice ids for the lab writers |
+| `pnpm e2e:timings <report.json>` | Records each end-to-end test's duration from a Playwright JSON report, such as the CI's `e2e-report` artifact, so the CI shards split the tests evenly |
 | `pnpm content:updates` | Checks (`--check <file>`) and applies (`--apply <dir>`) the update-writer results for missing blueprint terms |
 | `pnpm site:deploy` | Runs `pnpm verify`, then publishes `dist/` to the Mission 1 bucket and refreshes CloudFront |
 
@@ -97,7 +98,8 @@ Then `pnpm verify` should pass on a clean checkout.
 ## Deploying
 
 The site is live on GitHub Pages at https://danielchahine0.github.io/aws-cloud-practitioner-study/.
-Every push to `master` runs `.github/workflows/pages.yml`, which runs `pnpm verify` on macOS and publishes `dist/` when it passes; a failed run uploads `test-results/`.
+Every push to `master` runs `.github/workflows/pages.yml`, which runs the checks of `pnpm verify` in parallel jobs (`pnpm check` on Linux, the build and the end-to-end tests in two macOS shards) and publishes `dist/` when all of them pass; a failed shard uploads its `test-results/`.
+GitHub's macOS runners are often short, and it cancels a job that waited about 15 minutes for one; `.github/workflows/rerun-unstarted.yml` then re-runs that job, at most twice per run and never after a test failure.
 The build uses relative URLs, so the same `dist/` works under that sub-path and at a domain root.
 GitHub Pages cannot send headers, so the build writes the CSP of `scripts/csp.ts` into `index.html` as a `<meta>` tag, without `frame-ancestors`, which a meta policy cannot carry.
 

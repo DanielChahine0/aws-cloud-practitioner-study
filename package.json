@@ -25,9 +25,10 @@
     "content:forms": "node scripts/content/forms.ts",
     "content:report": "node scripts/content/report.ts",
     "content:updates": "node scripts/content/updates.ts",
-    "check": "pnpm typecheck && pnpm lint && pnpm content:validate && pnpm test",
+    "check": "node scripts/parallel.ts typecheck lint content:validate test",
     "e2e": "playwright test",
-    "verify": "pnpm check && pnpm build && pnpm e2e",
+    "e2e:timings": "node scripts/e2e/timings.ts",
+    "verify": "node scripts/parallel.ts check build && pnpm e2e",
     "site:deploy": "node scripts/site-deploy.ts"
   },
   "dependencies": {
