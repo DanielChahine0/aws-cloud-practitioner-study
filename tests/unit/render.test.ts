@@ -19,6 +19,8 @@ const TERMS = termMatcher([entry('Amazon S3', 'amazon-s3'), entry('Shared kitche
 const button = (id: string, text: string): string =>
   `<button type="button" class="term" data-term="${id}" aria-haspopup="dialog" aria-expanded="false">${text}</button>`;
 const BUTTON_S3 = button('amazon-s3', 'Amazon S3');
+/** A term's button with the characters that touch it, which keep to its line. */
+const onOneLine = (html: string): string => `<span class="term-line">${html}</span>`;
 const UPDATE_LINE =
   '- **Exam guide update** (verified_on 2026-10-01, [CLF-C02 Domain 1](https://docs.aws.amazon.com/d1.html)): The guide says so.';
 
@@ -171,7 +173,7 @@ describe('renderDoc with one-word terms', () => {
 
   it('links an ordinary word in its own lesson in either initial case, but never as part of a dotted name', () => {
     expect(html('Node.js apps run. Add a route, and each node reports.', OVENS)).toBe(
-      `<p>Node.js apps run. Add a ${button('route', 'route')}, and each ${button('node', 'node')} reports.</p>\n`,
+      `<p>Node.js apps run. Add a ${onOneLine(`${button('route', 'route')},`)} and each ${button('node', 'node')} reports.</p>\n`,
     );
     expect(html('Tier one. ROOT stays plain.', OVENS)).toBe(
       `<p>${button('tier', 'Tier')} one. ROOT stays plain.</p>\n`,
@@ -180,10 +182,29 @@ describe('renderDoc with one-word terms', () => {
 
   it('links acronyms and phrases in every lesson, an acronym only as the glossary writes it', () => {
     expect(html('Pick an ami, then an AMI.', PATH)).toBe(
-      `<p>Pick an ami, then an ${button('amazon-machine-image-ami', 'AMI')}.</p>\n`,
+      `<p>Pick an ami, then an ${onOneLine(`${button('amazon-machine-image-ami', 'AMI')}.`)}</p>\n`,
     );
     expect(html('An amazon machine image.', PATH)).toBe(
-      `<p>An ${button('amazon-machine-image-ami', 'amazon machine image')}.</p>\n`,
+      `<p>An ${onOneLine(`${button('amazon-machine-image-ami', 'amazon machine image')}.`)}</p>\n`,
+    );
+  });
+});
+
+describe('a term and the characters that touch it', () => {
+  const html = (body: string, path: string): string =>
+    renderDoc(body, { path, routes: ROUTES, terms: TERMS }).sections[0]?.html ?? '';
+
+  // A line could break between a term's button and the full stop after it, which then began the next line alone.
+  it('keeps them on one line, up to the nearest space on each side, and leaves a term between spaces bare', () => {
+    expect(html('Buckets (Amazon S3), then more.', PATH)).toBe(
+      `<p>Buckets ${onOneLine(`(${BUTTON_S3}),`)} then more.</p>\n`,
+    );
+    expect(html('Use Amazon S3 here.', PATH)).toBe(`<p>Use ${BUTTON_S3} here.</p>\n`);
+  });
+
+  it('stops at the next term, so each keeps its own button', () => {
+    expect(html('Amazon S3/Shared kitchen.', PATH)).toBe(
+      `<p>${onOneLine(`${BUTTON_S3}/`)}${onOneLine(`${button('shared-kitchen', 'Shared kitchen')}.`)}</p>\n`,
     );
   });
 });

@@ -70,17 +70,29 @@ export function renderDoc(body: string, { path, routes, terms }: RenderOptions):
     }
   };
 
+  // A term's button is one box that a line cannot break inside, but a line can break on either side of it, even
+  // between it and the "." or "'s" it touches, which then starts the next line alone. The characters that touch a
+  // term, up to the nearest space or the next term, go in a span that keeps them on the term's line.
   const wrapTerms = (raw: string): string => {
     if (terms === null || inlineDepth > 0 || section === 'Terms') return escapeText(raw);
+    const matches = [...raw.matchAll(terms.pattern)];
     let html = '';
     let last = 0;
-    for (const match of raw.matchAll(terms.pattern)) {
+    for (const [i, match] of matches.entries()) {
       const id = termAt(terms, match[0], path);
       if (id === null || usedTerms.has(id)) continue;
       usedTerms.add(id);
-      html += escapeText(raw.slice(last, match.index));
-      html += `<button type="button" class="term" data-term="${id}" aria-haspopup="dialog" aria-expanded="false">${escapeText(match[0])}</button>`;
-      last = match.index + match[0].length;
+      const end = match.index + match[0].length;
+      const before = raw.slice(last, match.index);
+      const lead = /\S*$/.exec(before)?.[0] ?? '';
+      const trail = /^\S*/.exec(raw.slice(end, matches[i + 1]?.index ?? raw.length))?.[0] ?? '';
+      const button = `<button type="button" class="term" data-term="${id}" aria-haspopup="dialog" aria-expanded="false">${escapeText(match[0])}</button>`;
+      html += escapeText(before.slice(0, before.length - lead.length));
+      html +=
+        lead === '' && trail === ''
+          ? button
+          : `<span class="term-line">${escapeText(lead)}${button}${escapeText(trail)}</span>`;
+      last = end + trail.length;
     }
     return html + escapeText(raw.slice(last));
   };
