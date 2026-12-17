@@ -7,6 +7,8 @@
 #   because the visual baselines in tests/e2e/__screenshots__ were drawn with macOS fonts; the region is en_CA, because
 #   native date inputs follow it and the baselines show YYYY-MM-DD.
 # - deploy: once every check and every shard has passed, publishes the build shard 1 tested, from master only.
+# - version and release: once a new version in package.json is live, publish that build as a container image and the
+#   GitHub release of the version.
 # Any other branch can run the gate without publishing through workflow_dispatch.
 name: Deploy to GitHub Pages
 
@@ -151,3 +153,90 @@ jobs:
         with:
           # Asks every second, not every five, whether the deploy is live.
           reporting_interval: 1000
+
+  # A version in package.json with no v<version> tag yet becomes a release once it is live. The check is a tag, not the
+  # push that changed the version, so a version whose run a newer push cancelled is released by the next run.
+  version:
+    name: Version
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      new: ${{ steps.version.outputs.new }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: version
+        run: |
+          version=$(jq -r .version package.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ -z "$(git ls-remote --tags origin "refs/tags/v$version")" ]; then new=true; else new=false; fi
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+
+  # Publishes the build Pages now serves as the container image ghcr.io/danielchahine0/ccp-study (infra/container), then
+  # the GitHub release v<version> on this commit, with the notes of scripts/release/notes.sh.
+  release:
+    name: Release
+    needs: version
+    if: needs.version.outputs.new == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      packages: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    env:
+      IMAGE: ghcr.io/danielchahine0/ccp-study
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      # Every commit and tag, for the commits since the last release.
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+      - run: mkdir dist && tar -xf artifact.tar -C dist && rm artifact.tar
+      - uses: docker/setup-buildx-action@v3
+      # The image for this runner first, to check that it serves the site with its headers before anything is pushed.
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/container/Dockerfile
+          load: true
+          tags: ccp-study:test
+      - run: |
+          docker run --detach --rm --name site -p 4173:4173 ccp-study:test
+          for _ in $(seq 50); do curl -fsS -o /dev/null http://localhost:4173/ && break; sleep 0.2; done
+          curl -fsS -D headers.txt -o index.html http://localhost:4173/
+          cmp index.html dist/index.html
+          grep -qi "^content-security-policy: default-src 'self'" headers.txt
+          grep -qi '^cache-control: no-cache' headers.txt
+          script=$(grep -o 'assets/index-[A-Za-z0-9_-]*\.js' dist/index.html | head -n 1)
+          curl -fsS -D headers.txt -o /dev/null "http://localhost:4173/$script"
+          grep -qi '^cache-control: public, max-age=31536000, immutable' headers.txt
+          docker stop site
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      # GitHub reads a multi-platform image's description from its index, not from the labels of its images.
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/container/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ env.VERSION }}
+            ${{ env.IMAGE }}:latest
+          annotations: |
+            index:org.opencontainers.image.description=A study site for the AWS Certified Cloud Practitioner exam (CLF-C02)
+            index:org.opencontainers.image.source=https://github.com/${{ github.repository }}
+      - run: scripts/release/notes.sh "$VERSION" "$GITHUB_SHA" > notes.md
+      - run: gh release create "v$VERSION" --target "$GITHUB_SHA" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

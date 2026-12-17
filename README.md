@@ -8,6 +8,7 @@ Own-words notes for all 13 modules, practice that comes back just before you wou
 **[Open the site](https://danielchahine0.github.io/aws-cloud-practitioner-study/)** · [What's inside](#whats-inside) · [Run it locally](#setup) · [Manual](#manual)
 
 [![Deploy to GitHub Pages](https://github.com/DanielChahine0/aws-cloud-practitioner-study/actions/workflows/pages.yml/badge.svg)](https://github.com/DanielChahine0/aws-cloud-practitioner-study/actions/workflows/pages.yml)
+[![Latest release](https://img.shields.io/github/v/release/DanielChahine0/aws-cloud-practitioner-study?style=flat-square&color=2b2b2b&label=release)](https://github.com/DanielChahine0/aws-cloud-practitioner-study/releases)
 ![Exam CLF-C02](https://img.shields.io/badge/exam-CLF--C02-2b2b2b?style=flat-square)
 ![Works offline](https://img.shields.io/badge/works-offline-2b2b2b?style=flat-square)
 ![Hosting on free tiers](https://img.shields.io/badge/hosting-free%20tiers-2b2b2b?style=flat-square)
@@ -143,6 +144,11 @@ A page on another host, such as the Mission 1 CloudFront domain, needs its origi
 
 ## Setup
 
+To run the site without working on it, `docker run --rm -p 4173:4173 ghcr.io/danielchahine0/ccp-study` serves the latest release at http://localhost:4173, with the same accounts as the live site.
+Keep the port at 4173: the accounts API answers a page on your machine only from that port and Vite's.
+
+To work on it:
+
 1. Install the Node version pinned in `.node-version` with `fnm install`, and check that `node --version` prints `v24.21.0`.
 2. Install pnpm for that Node with `npm install -g pnpm@12.8.1`.
 3. Install the dependencies with `pnpm install`.
@@ -157,6 +163,11 @@ The site is live on GitHub Pages at https://danielchahine0.github.io/aws-cloud-p
 Every push to `master` runs `.github/workflows/pages.yml`, which runs the checks of `pnpm verify` in parallel jobs (`pnpm check` on Linux, the build and the end-to-end tests in two macOS shards) and publishes `dist/` when all of them pass; a failed shard uploads its `test-results/`.
 GitHub's macOS runners are often short, and it cancels a job that waited about 15 minutes for one; `.github/workflows/rerun-unstarted.yml` then re-runs that job, at most twice per run and never after a test failure.
 The build uses relative URLs, so the same `dist/` works under that sub-path and at a domain root.
+
+To release a version, raise `version` in `package.json` in a commit whose message body says what the version adds, in Markdown with one sentence per line.
+Once that version is live, the `version` job finds no `v<version>` tag, and the `release` job publishes the deployed `dist/` as the container image `ghcr.io/danielchahine0/ccp-study`, tagged with the version and `latest`, then the GitHub release `v<version>` on that commit.
+The image is nginx with `infra/container/nginx.conf`, which sends the security headers of `infra/site.yaml` but HSTS, and the job checks that it serves the build with them before it pushes it.
+The release notes, from `scripts/release/notes.sh`, open with that message body and list every commit since the release before.
 GitHub Pages cannot send headers, so the build writes the CSP of `scripts/csp.ts` into `index.html` as a `<meta>` tag, without `frame-ancestors`, which a meta policy cannot carry.
 
 The Mission 1 stack still works as a second host: a private S3 bucket behind CloudFront, created from `infra/site.yaml` (`content/missions/mission-01-host-this-site.md`), which also sends the full CSP and the other security headers.
