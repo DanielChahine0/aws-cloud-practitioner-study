@@ -1,0 +1,3917 @@
+{
+  "label": "after-api-place",
+  "startedAt": "2026-12-16T21:20:29.159Z",
+  "samples": 30,
+  "runs": 10,
+  "env": {
+    "machine": {
+      "model": "Mac16,12",
+      "cpu": "Apple M4",
+      "cores": 10,
+      "memoryGb": 16,
+      "os": "macOS 27.2.1"
+    },
+    "tools": {
+      "node": "v24.21.0",
+      "playwright": "1.63.0",
+      "chromium": "153.0.8010.12",
+      "curl": "curl 8.7.1 (x86_64-apple-darwin26.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.69.0",
+      "wrangler": "4.174.0"
+    },
+    "code": {
+      "commit": "9cfd939",
+      "dirtyFiles": 40,
+      "contentIndex": "content/index.b2f5eb4d.json"
+    },
+    "cloudflare": {
+      "colo": "YYZ",
+      "isolate": "id=acce2da2;n=1;age=0;deploy=qmpg76-admin-users-25-0;colo=YYZ",
+      "http": "2",
+      "tcpConnectMs": {
+        "n": 10,
+        "min": 5,
+        "p50": 5.9,
+        "p95": 95,
+        "max": 95,
+        "mean": 22.8
+      },
+      "tlsMs": {
+        "n": 10,
+        "min": 12.9,
+        "p50": 15.4,
+        "p95": 103.4,
+        "max": 103.4,
+        "mean": 24.3
+      },
+      "preflightWaitMs": {
+        "n": 10,
+        "min": 12.3,
+        "p50": 21.8,
+        "p95": 111,
+        "max": 111,
+        "mean": 32.1
+      }
+    },
+    "githubPages": {
+      "pop": "cache-yyz-cyyz770058-YYZ",
+      "http": "2",
+      "tcpConnectMs": {
+        "n": 10,
+        "min": 4.8,
+        "p50": 5.7,
+        "p95": 87.7,
+        "max": 87.7,
+        "mean": 14.1
+      },
+      "tlsMs": {
+        "n": 10,
+        "min": 9.9,
+        "p50": 11.3,
+        "p95": 101.6,
+        "max": 101.6,
+        "mean": 21.1
+      }
+    }
+  },
+  "seed": {
+    "version": 1,
+    "seededAt": "2026-12-16T16:27:02.646Z",
+    "maxRid": 86935,
+    "events": {
+      "bench-admin": 300,
+      "perf-heavy": 3580,
+      "perf-typical": 881,
+      "perf-new": 0,
+      "perf-u05": 423,
+      "perf-u06": 155,
+      "perf-u07": 116,
+      "perf-u08": 620,
+      "perf-u09": 29,
+      "perf-u10": 271,
+      "perf-u11": 0,
+      "perf-u12": 58,
+      "perf-u13": 128,
+      "perf-u14": 254,
+      "perf-u15": 18,
+      "perf-u16": 65,
+      "perf-u17": 165,
+      "perf-u18": 41,
+      "perf-u19": 0,
+      "perf-u20": 223,
+      "perf-u21": 55,
+      "perf-u22": 15,
+      "perf-u23": 138,
+      "perf-u24": 7,
+      "perf-u25": 86
+    },
+    "kv": {
+      "bench-admin": ["engineVersion", "currentLesson"],
+      "perf-heavy": ["engineVersion", "currentLesson", "rankSeen"],
+      "perf-typical": ["engineVersion", "currentLesson"],
+      "perf-new": [],
+      "perf-u05": ["engineVersion", "currentLesson"],
+      "perf-u06": ["engineVersion", "currentLesson"],
+      "perf-u07": ["engineVersion", "currentLesson"],
+      "perf-u08": ["engineVersion", "currentLesson"],
+      "perf-u09": ["engineVersion", "currentLesson"],
+      "perf-u10": ["engineVersion", "currentLesson"],
+      "perf-u11": [],
+      "perf-u12": ["engineVersion", "currentLesson"],
+      "perf-u13": ["engineVersion", "currentLesson"],
+      "perf-u14": ["engineVersion", "currentLesson"],
+      "perf-u15": ["engineVersion", "currentLesson"],
+      "perf-u16": ["engineVersion", "currentLesson"],
+      "perf-u17": ["engineVersion", "currentLesson"],
+      "perf-u18": ["engineVersion", "currentLesson"],
+      "perf-u19": [],
+      "perf-u20": ["engineVersion", "currentLesson"],
+      "perf-u21": ["engineVersion", "currentLesson"],
+      "perf-u22": ["engineVersion", "currentLesson"],
+      "perf-u23": ["engineVersion", "currentLesson"],
+      "perf-u24": ["engineVersion", "currentLesson"],
+      "perf-u25": ["engineVersion", "currentLesson"]
+    },
+    "bytes": {
+      "bench-admin": 78077,
+      "perf-heavy": 940684,
+      "perf-typical": 229061,
+      "perf-new": 2,
+      "perf-u05": 108081,
+      "perf-u06": 39613,
+      "perf-u07": 29525,
+      "perf-u08": 157462,
+      "perf-u09": 6840,
+      "perf-u10": 68982,
+      "perf-u11": 2,
+      "perf-u12": 14064,
+      "perf-u13": 32298,
+      "perf-u14": 65335,
+      "perf-u15": 4238,
+      "perf-u16": 16093,
+      "perf-u17": 42013,
+      "perf-u18": 10067,
+      "perf-u19": 2,
+      "perf-u20": 57237,
+      "perf-u21": 13772,
+      "perf-u22": 3521,
+      "perf-u23": 35107,
+      "perf-u24": 1623,
+      "perf-u25": 22207
+    }
+  },
+  "api": {
+    "cases": [
+      {
+        "name": "preflight",
+        "what": "OPTIONS /sync: the CORS preflight a browser sends before a POST with a JSON body and a bearer token",
+        "cold": {
+          "status": 204,
+          "reused": false,
+          "phases": {
+            "dns": 3.88,
+            "tcp": 7.827,
+            "tls": 16.921,
+            "wait": 85.207,
+            "transfer": 0.613,
+            "total": 114.546,
+            "ttfb": 113.933
+          },
+          "serverMs": 0,
+          "d1Ms": [],
+          "sqlMs": [],
+          "rowsRead": 0,
+          "rowsWritten": 0,
+          "wireBytes": 0,
+          "bodyBytes": 0,
+          "uploadBytes": 0,
+          "encoding": null,
+          "http": "2",
+          "colo": "YYZ",
+          "isolate": "id=340b7029;n=1;age=0;deploy=qmwyfx-preflight-0;colo=YYZ"
+        },
+        "fresh": {
+          "dns": {
+            "n": 10,
+            "min": 2.8,
+            "p50": 2.9,
+            "p95": 3.1,
+            "max": 3.1,
+            "mean": 2.9
+          },
+          "tcp": {
+            "n": 10,
+            "min": 4.9,
+            "p50": 5.7,
+            "p95": 7.8,
+            "max": 7.8,
+            "mean": 6.1
+          },
+          "tls": {
+            "n": 10,
+            "min": 11.9,
+            "p50": 14.5,
+            "p95": 18.4,
+            "max": 18.4,
+            "mean": 14.8
+          },
+          "wait": {
+            "n": 10,
+            "min": 35.5,
+            "p50": 49,
+            "p95": 60.6,
+            "max": 60.6,
+            "mean": 48.8
+          },
+          "transfer": {
+            "n": 10,
+            "min": 0.2,
+            "p50": 0.4,
+            "p95": 0.4,
+            "max": 0.4,
+            "mean": 0.4
+          },
+          "total": {
+            "n": 10,
+            "min": 56.5,
+            "p50": 73.3,
+            "p95": 83.6,
+            "max": 83.6,
+            "mean": 73
+          },
+          "server": {
+            "n": 10,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "d1": {
+            "n": 10,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "sql": {
+            "n": 10,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "edge": {
+            "n": 10,
+            "min": 35.5,
+            "p50": 49,
+            "p95": 60.6,
+            "max": 60.6,
+            "mean": 48.8
+          }
+        },
+        "reused": {
+          "dns": {
+            "n": 28,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tcp": {
+            "n": 28,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tls": {
+            "n": 28,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "wait": {
+            "n": 28,
+            "min": 33.3,
+            "p50": 41.7,
+            "p95": 63.6,
+            "max": 68.5,
+            "mean": 47.3
+          },
+          "transfer": {
+            "n": 28,
+            "min": 0.3,
+            "p50": 0.5,
+            "p95": 0.6,
+            "max": 0.6,
+            "mean": 0.5
+          },
+          "total": {
+            "n": 28,
+            "min": 34,
+            "p50": 42.3,
+            "p95": 64.2,
+            "max": 69.2,
+            "mean": 48
+          },
+          "server": {
+            "n": 28,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "d1": {
+            "n": 28,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "sql": {
+            "n": 28,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "edge": {
+            "n": 28,
+            "min": 33.3,
+            "p50": 41.7,
+            "p95": 63.6,
+            "max": 68.5,
+            "mean": 47.3
+          }
+        },
+        "newIsolates": 22,
+        "statuses": [204],
+        "d1Calls": 0,
+        "rowsRead": 0,
+        "rowsWritten": 0,
+        "wireBytes": 0,
+        "bodyBytes": 0,
+        "uploadBytes": 0,
+        "encoding": null,
+        "headers": {
+          "access-control-max-age": "86400",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-headers": "Authorization, Content-Type",
+          "vary": "Origin"
+        }
+      },
+      {
+        "name": "signup",
+        "what": "POST /signup of a new username",
+        "cold": {
+          "status": 201,
+          "reused": false,
+          "phases": {
+            "dns": 3.809,
+            "tcp": 5.735,
+            "tls": 13.638,
+            "wait": 112.897,
+            "transfer": 1.12,
+            "total": 137.304,
+            "ttfb": 136.184
+          },
+          "serverMs": 49,
+          "d1Ms": [49],
+          "sqlMs": [0.29],
+          "rowsRead": 1,
+          "rowsWritten": 4,
+          "wireBytes": 126,
+          "bodyBytes": 126,
+          "uploadBytes": 44,
+          "encoding": null,
+          "http": "2",
+          "colo": "YYZ",
+          "isolate": "id=2413d460;n=1;age=49;deploy=qmwyfx-signup-0;colo=YYZ"
+        },
+        "fresh": {
+          "dns": {
+            "n": 3,
+            "min": 3,
+            "p50": 3.1,
+            "p95": 3.2,
+            "max": 3.2,
+            "mean": 3.1
+          },
+          "tcp": {
+            "n": 3,
+            "min": 5.7,
+            "p50": 5.9,
+            "p95": 7.5,
+            "max": 7.5,
+            "mean": 6.4
+          },
+          "tls": {
+            "n": 3,
+            "min": 12.8,
+            "p50": 14.2,
+            "p95": 17.3,
+            "max": 17.3,
+            "mean": 14.8
+          },
+          "wait": {
+            "n": 3,
+            "min": 103.7,
+            "p50": 108.2,
+            "p95": 133.4,
+            "max": 133.4,
+            "mean": 115.1
+          },
+          "transfer": {
+            "n": 3,
+            "min": 0.9,
+            "p50": 1.2,
+            "p95": 1.3,
+            "max": 1.3,
+            "mean": 1.1
+          },
+          "total": {
+            "n": 3,
+            "min": 128.5,
+            "p50": 132.3,
+            "p95": 160.8,
+            "max": 160.8,
+            "mean": 140.5
+          },
+          "server": {
+            "n": 3,
+            "min": 44,
+            "p50": 56,
+            "p95": 70,
+            "max": 70,
+            "mean": 56.7
+          },
+          "d1": {
+            "n": 3,
+            "min": 44,
+            "p50": 56,
+            "p95": 70,
+            "max": 70,
+            "mean": 56.7
+          },
+          "sql": {
+            "n": 3,
+            "min": 0.2,
+            "p50": 0.2,
+            "p95": 0.3,
+            "max": 0.3,
+            "mean": 0.2
+          },
+          "edge": {
+            "n": 3,
+            "min": 52.2,
+            "p50": 59.7,
+            "p95": 63.4,
+            "max": 63.4,
+            "mean": 58.4
+          }
+        },
+        "reused": {
+          "dns": {
+            "n": 23,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tcp": {
+            "n": 23,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tls": {
+            "n": 23,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "wait": {
+            "n": 23,
+            "min": 80.8,
+            "p50": 97.1,
+            "p95": 112.1,
+            "max": 116.6,
+            "mean": 97
+          },
+          "transfer": {
+            "n": 23,
+            "min": 0.8,
+            "p50": 1.2,
+            "p95": 1.4,
+            "max": 1.4,
+            "mean": 1.2
+          },
+          "total": {
+            "n": 23,
+            "min": 82.2,
+            "p50": 98.2,
+            "p95": 113.5,
+            "max": 118.1,
+            "mean": 98.3
+          },
+          "server": {
+            "n": 23,
+            "min": 43,
+            "p50": 50,
+            "p95": 67,
+            "max": 70,
+            "mean": 51
+          },
+          "d1": {
+            "n": 23,
+            "min": 43,
+            "p50": 50,
+            "p95": 67,
+            "max": 70,
+            "mean": 51
+          },
+          "sql": {
+            "n": 23,
+            "min": 0.2,
+            "p50": 0.2,
+            "p95": 0.3,
+            "max": 0.3,
+            "mean": 0.2
+          },
+          "edge": {
+            "n": 23,
+            "min": 35.8,
+            "p50": 42.3,
+            "p95": 62.6,
+            "max": 67.3,
+            "mean": 45.9
+          }
+        },
+        "newIsolates": 15,
+        "statuses": [201],
+        "d1Calls": 1,
+        "rowsRead": 1,
+        "rowsWritten": 4,
+        "wireBytes": 127,
+        "bodyBytes": 127,
+        "uploadBytes": 45,
+        "encoding": null,
+        "headers": {}
+      },
+      {
+        "name": "login",
+        "what": "POST /login as perf-typical",
+        "cold": {
+          "status": 200,
+          "reused": false,
+          "phases": {
+            "dns": 3.465,
+            "tcp": 5.409,
+            "tls": 13.371,
+            "wait": 163.959,
+            "transfer": 1.251,
+            "total": 187.549,
+            "ttfb": 186.298
+          },
+          "serverMs": 86,
+          "d1Ms": [32, 54],
+          "sqlMs": [0.14, 0.17],
+          "rowsRead": 3,
+          "rowsWritten": 2,
+          "wireBytes": 115,
+          "bodyBytes": 122,
+          "uploadBytes": 40,
+          "encoding": "zstd",
+          "http": "2",
+          "colo": "YYZ",
+          "isolate": "id=a3c2ebea;n=1;age=86;deploy=qmwyfx-login-0;colo=YYZ"
+        },
+        "fresh": {
+          "dns": {
+            "n": 4,
+            "min": 2.9,
+            "p50": 3,
+            "p95": 3.1,
+            "max": 3.1,
+            "mean": 3
+          },
+          "tcp": {
+            "n": 4,
+            "min": 4.2,
+            "p50": 5.4,
+            "p95": 5.7,
+            "max": 5.7,
+            "mean": 5.2
+          },
+          "tls": {
+            "n": 4,
+            "min": 12.4,
+            "p50": 13.4,
+            "p95": 21,
+            "max": 21,
+            "mean": 16.3
+          },
+          "wait": {
+            "n": 4,
+            "min": 120.9,
+            "p50": 124.3,
+            "p95": 144.9,
+            "max": 144.9,
+            "mean": 132.1
+          },
+          "transfer": {
+            "n": 4,
+            "min": 1.2,
+            "p50": 1.2,
+            "p95": 1.3,
+            "max": 1.3,
+            "mean": 1.2
+          },
+          "total": {
+            "n": 4,
+            "min": 149.4,
+            "p50": 155,
+            "p95": 165.9,
+            "max": 165.9,
+            "mean": 157.9
+          },
+          "server": {
+            "n": 4,
+            "min": 72,
+            "p50": 73,
+            "p95": 85,
+            "max": 85,
+            "mean": 77.8
+          },
+          "d1": {
+            "n": 4,
+            "min": 72,
+            "p50": 73,
+            "p95": 85,
+            "max": 85,
+            "mean": 77.8
+          },
+          "sql": {
+            "n": 4,
+            "min": 0.3,
+            "p50": 0.4,
+            "p95": 0.4,
+            "max": 0.4,
+            "mean": 0.4
+          },
+          "edge": {
+            "n": 4,
+            "min": 47.9,
+            "p50": 52.3,
+            "p95": 63.9,
+            "max": 63.9,
+            "mean": 54.3
+          }
+        },
+        "reused": {
+          "dns": {
+            "n": 20,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tcp": {
+            "n": 20,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tls": {
+            "n": 20,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "wait": {
+            "n": 20,
+            "min": 114,
+            "p50": 133.5,
+            "p95": 164.9,
+            "max": 266.6,
+            "mean": 142.2
+          },
+          "transfer": {
+            "n": 20,
+            "min": 0.8,
+            "p50": 1.2,
+            "p95": 1.3,
+            "max": 1.5,
+            "mean": 1.2
+          },
+          "total": {
+            "n": 20,
+            "min": 115.4,
+            "p50": 134.5,
+            "p95": 166.3,
+            "max": 268.1,
+            "mean": 143.6
+          },
+          "server": {
+            "n": 20,
+            "min": 71,
+            "p50": 80,
+            "p95": 97,
+            "max": 149,
+            "mean": 85.2
+          },
+          "d1": {
+            "n": 20,
+            "min": 71,
+            "p50": 80,
+            "p95": 97,
+            "max": 149,
+            "mean": 85.2
+          },
+          "sql": {
+            "n": 20,
+            "min": 0.3,
+            "p50": 0.3,
+            "p95": 0.4,
+            "max": 0.6,
+            "mean": 0.4
+          },
+          "edge": {
+            "n": 20,
+            "min": 39,
+            "p50": 47.8,
+            "p95": 86.8,
+            "max": 117.6,
+            "mean": 57
+          }
+        },
+        "newIsolates": 17,
+        "statuses": [200],
+        "d1Calls": 2,
+        "rowsRead": 3,
+        "rowsWritten": 2,
+        "wireBytes": 114,
+        "bodyBytes": 122,
+        "uploadBytes": 40,
+        "encoding": "zstd",
+        "headers": {}
+      },
+      {
+        "name": "logout",
+        "what": "POST /logout of one session (each a session the login case opened)",
+        "cold": {
+          "status": 200,
+          "reused": false,
+          "phases": {
+            "dns": 3.737,
+            "tcp": 5.504,
+            "tls": 16.371,
+            "wait": 116.965,
+            "transfer": 1.159,
+            "total": 143.835,
+            "ttfb": 142.676
+          },
+          "serverMs": 54,
+          "d1Ms": [54],
+          "sqlMs": [0.15],
+          "rowsRead": 1,
+          "rowsWritten": 1,
+          "wireBytes": 11,
+          "bodyBytes": 11,
+          "uploadBytes": 0,
+          "encoding": null,
+          "http": "2",
+          "colo": "YYZ",
+          "isolate": "id=b5345751;n=1;age=54;deploy=qmwyfx-logout-0;colo=YYZ"
+        },
+        "fresh": {
+          "dns": {
+            "n": 1,
+            "min": 3.1,
+            "p50": 3.1,
+            "p95": 3.1,
+            "max": 3.1,
+            "mean": 3.1
+          },
+          "tcp": {
+            "n": 1,
+            "min": 5.9,
+            "p50": 5.9,
+            "p95": 5.9,
+            "max": 5.9,
+            "mean": 5.9
+          },
+          "tls": {
+            "n": 1,
+            "min": 14.4,
+            "p50": 14.4,
+            "p95": 14.4,
+            "max": 14.4,
+            "mean": 14.4
+          },
+          "wait": {
+            "n": 1,
+            "min": 107.9,
+            "p50": 107.9,
+            "p95": 107.9,
+            "max": 107.9,
+            "mean": 107.9
+          },
+          "transfer": {
+            "n": 1,
+            "min": 0.8,
+            "p50": 0.8,
+            "p95": 0.8,
+            "max": 0.8,
+            "mean": 0.8
+          },
+          "total": {
+            "n": 1,
+            "min": 132.1,
+            "p50": 132.1,
+            "p95": 132.1,
+            "max": 132.1,
+            "mean": 132.1
+          },
+          "server": {
+            "n": 1,
+            "min": 54,
+            "p50": 54,
+            "p95": 54,
+            "max": 54,
+            "mean": 54
+          },
+          "d1": {
+            "n": 1,
+            "min": 54,
+            "p50": 54,
+            "p95": 54,
+            "max": 54,
+            "mean": 54
+          },
+          "sql": {
+            "n": 1,
+            "min": 0.1,
+            "p50": 0.1,
+            "p95": 0.1,
+            "max": 0.1,
+            "mean": 0.1
+          },
+          "edge": {
+            "n": 1,
+            "min": 53.9,
+            "p50": 53.9,
+            "p95": 53.9,
+            "max": 53.9,
+            "mean": 53.9
+          }
+        },
+        "reused": {
+          "dns": {
+            "n": 22,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tcp": {
+            "n": 22,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tls": {
+            "n": 22,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "wait": {
+            "n": 22,
+            "min": 78.9,
+            "p50": 90.7,
+            "p95": 100.8,
+            "max": 154,
+            "mean": 93.7
+          },
+          "transfer": {
+            "n": 22,
+            "min": 0.8,
+            "p50": 1.2,
+            "p95": 1.3,
+            "max": 1.3,
+            "mean": 1.2
+          },
+          "total": {
+            "n": 22,
+            "min": 80.2,
+            "p50": 92.1,
+            "p95": 102.2,
+            "max": 155.5,
+            "mean": 95
+          },
+          "server": {
+            "n": 22,
+            "min": 42,
+            "p50": 47,
+            "p95": 61,
+            "max": 97,
+            "mean": 50
+          },
+          "d1": {
+            "n": 22,
+            "min": 42,
+            "p50": 47,
+            "p95": 61,
+            "max": 97,
+            "mean": 50
+          },
+          "sql": {
+            "n": 22,
+            "min": 0.1,
+            "p50": 0.1,
+            "p95": 0.1,
+            "max": 0.1,
+            "mean": 0.1
+          },
+          "edge": {
+            "n": 22,
+            "min": 33.9,
+            "p50": 41.8,
+            "p95": 53,
+            "max": 57,
+            "mean": 43.6
+          }
+        },
+        "newIsolates": 18,
+        "statuses": [200],
+        "d1Calls": 1,
+        "rowsRead": 1,
+        "rowsWritten": 1,
+        "wireBytes": 11,
+        "bodyBytes": 11,
+        "uploadBytes": 0,
+        "encoding": null,
+        "headers": {}
+      },
+      {
+        "name": "sync-noop",
+        "what": "POST /sync with nothing to send and nothing new (perf-typical)",
+        "cold": {
+          "status": 200,
+          "reused": false,
+          "phases": {
+            "dns": 3.417,
+            "tcp": 5.684,
+            "tls": 12.094,
+            "wait": 136.861,
+            "transfer": 1.168,
+            "total": 159.326,
+            "ttfb": 158.158
+          },
+          "serverMs": 74,
+          "d1Ms": [74],
+          "sqlMs": [0.97],
+          "rowsRead": 23,
+          "rowsWritten": 1,
+          "wireBytes": 70,
+          "bodyBytes": 61,
+          "uploadBytes": 45,
+          "encoding": "zstd",
+          "http": "2",
+          "colo": "YYZ",
+          "isolate": "id=5d9b5fe4;n=1;age=74;deploy=qmwyfx-sync-noop-0;colo=YYZ"
+        },
+        "fresh": {
+          "dns": {
+            "n": 2,
+            "min": 2.9,
+            "p50": 2.9,
+            "p95": 3,
+            "max": 3,
+            "mean": 2.9
+          },
+          "tcp": {
+            "n": 2,
+            "min": 5.9,
+            "p50": 5.9,
+            "p95": 5.9,
+            "max": 5.9,
+            "mean": 5.9
+          },
+          "tls": {
+            "n": 2,
+            "min": 13.4,
+            "p50": 13.4,
+            "p95": 16.3,
+            "max": 16.3,
+            "mean": 14.8
+          },
+          "wait": {
+            "n": 2,
+            "min": 128.9,
+            "p50": 128.9,
+            "p95": 139.2,
+            "max": 139.2,
+            "mean": 134
+          },
+          "transfer": {
+            "n": 2,
+            "min": 1.2,
+            "p50": 1.2,
+            "p95": 1.3,
+            "max": 1.3,
+            "mean": 1.3
+          },
+          "total": {
+            "n": 2,
+            "min": 152.4,
+            "p50": 152.4,
+            "p95": 165.6,
+            "max": 165.6,
+            "mean": 159
+          },
+          "server": {
+            "n": 2,
+            "min": 75,
+            "p50": 75,
+            "p95": 85,
+            "max": 85,
+            "mean": 80
+          },
+          "d1": {
+            "n": 2,
+            "min": 75,
+            "p50": 75,
+            "p95": 85,
+            "max": 85,
+            "mean": 80
+          },
+          "sql": {
+            "n": 2,
+            "min": 1,
+            "p50": 1,
+            "p95": 1,
+            "max": 1,
+            "mean": 1
+          },
+          "edge": {
+            "n": 2,
+            "min": 53.9,
+            "p50": 53.9,
+            "p95": 54.2,
+            "max": 54.2,
+            "mean": 54
+          }
+        },
+        "reused": {
+          "dns": {
+            "n": 17,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tcp": {
+            "n": 17,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tls": {
+            "n": 17,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "wait": {
+            "n": 17,
+            "min": 83.7,
+            "p50": 92.9,
+            "p95": 124.8,
+            "max": 124.8,
+            "mean": 99.2
+          },
+          "transfer": {
+            "n": 17,
+            "min": 0.4,
+            "p50": 1.2,
+            "p95": 1.4,
+            "max": 1.4,
+            "mean": 1.2
+          },
+          "total": {
+            "n": 17,
+            "min": 85,
+            "p50": 94.3,
+            "p95": 126.3,
+            "max": 126.3,
+            "mean": 100.5
+          },
+          "server": {
+            "n": 17,
+            "min": 44,
+            "p50": 49,
+            "p95": 78,
+            "max": 78,
+            "mean": 53.2
+          },
+          "d1": {
+            "n": 17,
+            "min": 44,
+            "p50": 49,
+            "p95": 78,
+            "max": 78,
+            "mean": 53.2
+          },
+          "sql": {
+            "n": 17,
+            "min": 0.8,
+            "p50": 1,
+            "p95": 1.2,
+            "max": 1.2,
+            "mean": 1
+          },
+          "edge": {
+            "n": 17,
+            "min": 34.7,
+            "p50": 45.6,
+            "p95": 58.9,
+            "max": 58.9,
+            "mean": 45.9
+          }
+        },
+        "newIsolates": 21,
+        "statuses": [200],
+        "d1Calls": 1,
+        "rowsRead": 23,
+        "rowsWritten": 1,
+        "wireBytes": 70,
+        "bodyBytes": 61,
+        "uploadBytes": 45,
+        "encoding": "zstd",
+        "headers": {}
+      },
+      {
+        "name": "push-1",
+        "what": "POST /sync pushing 1 answer event, from a device that is up to date",
+        "cold": {
+          "status": 200,
+          "reused": false,
+          "phases": {
+            "dns": 3.663,
+            "tcp": 9.993,
+            "tls": 13.79,
+            "wait": 132.277,
+            "transfer": 1.187,
+            "total": 161.023,
+            "ttfb": 159.836
+          },
+          "serverMs": 71,
+          "d1Ms": [71],
+          "sqlMs": [1.4],
+          "rowsRead": 22,
+          "rowsWritten": 5,
+          "wireBytes": 82,
+          "bodyBytes": 73,
+          "uploadBytes": 323,
+          "encoding": "zstd",
+          "http": "2",
+          "colo": "YYZ",
+          "isolate": "id=e91698ef;n=1;age=71;deploy=qmwyfx-push-1-0;colo=YYZ"
+        },
+        "fresh": {
+          "dns": {
+            "n": 3,
+            "min": 2.9,
+            "p50": 2.9,
+            "p95": 3.3,
+            "max": 3.3,
+            "mean": 3
+          },
+          "tcp": {
+            "n": 3,
+            "min": 5.6,
+            "p50": 7.9,
+            "p95": 13.6,
+            "max": 13.6,
+            "mean": 9
+          },
+          "tls": {
+            "n": 3,
+            "min": 14.6,
+            "p50": 14.8,
+            "p95": 16.6,
+            "max": 16.6,
+            "mean": 15.3
+          },
+          "wait": {
+            "n": 3,
+            "min": 99.6,
+            "p50": 106.7,
+            "p95": 123.5,
+            "max": 123.5,
+            "mean": 109.9
+          },
+          "transfer": {
+            "n": 3,
+            "min": 1.1,
+            "p50": 1.2,
+            "p95": 1.3,
+            "max": 1.3,
+            "mean": 1.2
+          },
+          "total": {
+            "n": 3,
+            "min": 126.8,
+            "p50": 131,
+            "p95": 157.9,
+            "max": 157.9,
+            "mean": 138.6
+          },
+          "server": {
+            "n": 3,
+            "min": 54,
+            "p50": 55,
+            "p95": 56,
+            "max": 56,
+            "mean": 55
+          },
+          "d1": {
+            "n": 3,
+            "min": 54,
+            "p50": 55,
+            "p95": 56,
+            "max": 56,
+            "mean": 55
+          },
+          "sql": {
+            "n": 3,
+            "min": 1,
+            "p50": 1,
+            "p95": 1.2,
+            "max": 1.2,
+            "mean": 1.1
+          },
+          "edge": {
+            "n": 3,
+            "min": 43.6,
+            "p50": 52.7,
+            "p95": 68.5,
+            "max": 68.5,
+            "mean": 54.9
+          }
+        },
+        "reused": {
+          "dns": {
+            "n": 16,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tcp": {
+            "n": 16,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tls": {
+            "n": 16,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "wait": {
+            "n": 16,
+            "min": 80.7,
+            "p50": 99.1,
+            "p95": 150.6,
+            "max": 150.6,
+            "mean": 107
+          },
+          "transfer": {
+            "n": 16,
+            "min": 0.7,
+            "p50": 1.2,
+            "p95": 1.4,
+            "max": 1.4,
+            "mean": 1.1
+          },
+          "total": {
+            "n": 16,
+            "min": 82.1,
+            "p50": 100.6,
+            "p95": 151.5,
+            "max": 151.5,
+            "mean": 108.3
+          },
+          "server": {
+            "n": 16,
+            "min": 45,
+            "p50": 52,
+            "p95": 83,
+            "max": 83,
+            "mean": 56.1
+          },
+          "d1": {
+            "n": 16,
+            "min": 45,
+            "p50": 52,
+            "p95": 83,
+            "max": 83,
+            "mean": 56.1
+          },
+          "sql": {
+            "n": 16,
+            "min": 0.8,
+            "p50": 0.9,
+            "p95": 1.3,
+            "max": 1.3,
+            "mean": 0.9
+          },
+          "edge": {
+            "n": 16,
+            "min": 35.7,
+            "p50": 46.8,
+            "p95": 67.6,
+            "max": 67.6,
+            "mean": 50.9
+          }
+        },
+        "newIsolates": 21,
+        "statuses": [200],
+        "d1Calls": 1,
+        "rowsRead": 22,
+        "rowsWritten": 5,
+        "wireBytes": 82,
+        "bodyBytes": 73,
+        "uploadBytes": 323,
+        "encoding": "zstd",
+        "headers": {}
+      },
+      {
+        "name": "push-25",
+        "what": "POST /sync pushing 25 answer events at once (an offline session), from a device that is up to date",
+        "cold": {
+          "status": 200,
+          "reused": false,
+          "phases": {
+            "dns": 3.544,
+            "tcp": 7.95,
+            "tls": 13.866,
+            "wait": 143.839,
+            "transfer": 1.194,
+            "total": 170.528,
+            "ttfb": 169.334
+          },
+          "serverMs": 82,
+          "d1Ms": [82],
+          "sqlMs": [1.01],
+          "rowsRead": 70,
+          "rowsWritten": 77,
+          "wireBytes": 78,
+          "bodyBytes": 73,
+          "uploadBytes": 6755,
+          "encoding": "zstd",
+          "http": "2",
+          "colo": "YYZ",
+          "isolate": "id=04fcb131;n=1;age=82;deploy=qmwyfx-push-25-0;colo=YYZ"
+        },
+        "fresh": {
+          "dns": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          },
+          "tcp": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          },
+          "tls": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          },
+          "wait": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          },
+          "transfer": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          },
+          "total": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          },
+          "server": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          },
+          "d1": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          },
+          "sql": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          },
+          "edge": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          }
+        },
+        "reused": {
+          "dns": {
+            "n": 16,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tcp": {
+            "n": 16,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tls": {
+            "n": 16,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "wait": {
+            "n": 16,
+            "min": 96.6,
+            "p50": 111.6,
+            "p95": 177.3,
+            "max": 177.3,
+            "mean": 122.2
+          },
+          "transfer": {
+            "n": 16,
+            "min": 0.2,
+            "p50": 1.3,
+            "p95": 1.5,
+            "max": 1.5,
+            "mean": 1.1
+          },
+          "total": {
+            "n": 16,
+            "min": 98.1,
+            "p50": 113.3,
+            "p95": 178.3,
+            "max": 178.3,
+            "mean": 123.5
+          },
+          "server": {
+            "n": 16,
+            "min": 51,
+            "p50": 57,
+            "p95": 72,
+            "max": 72,
+            "mean": 58.9
+          },
+          "d1": {
+            "n": 16,
+            "min": 51,
+            "p50": 57,
+            "p95": 72,
+            "max": 72,
+            "mean": 58.9
+          },
+          "sql": {
+            "n": 16,
+            "min": 1.1,
+            "p50": 1.2,
+            "p95": 1.5,
+            "max": 1.5,
+            "mean": 1.2
+          },
+          "edge": {
+            "n": 16,
+            "min": 41.6,
+            "p50": 52.8,
+            "p95": 112.4,
+            "max": 112.4,
+            "mean": 63.3
+          }
+        },
+        "newIsolates": 17,
+        "statuses": [200],
+        "d1Calls": 1,
+        "rowsRead": 70,
+        "rowsWritten": 77,
+        "wireBytes": 82,
+        "bodyBytes": 73,
+        "uploadBytes": 6755,
+        "encoding": "zstd",
+        "headers": {}
+      },
+      {
+        "name": "reset",
+        "what": "POST /reset of an account holding 1 event (perf-reset), after an untimed push of that event",
+        "cold": {
+          "status": 200,
+          "reused": false,
+          "phases": {
+            "dns": 3.058,
+            "tcp": 5.221,
+            "tls": 15.761,
+            "wait": 165.607,
+            "transfer": 1.129,
+            "total": 190.864,
+            "ttfb": 189.735
+          },
+          "serverMs": 51,
+          "d1Ms": [51],
+          "sqlMs": [0.29],
+          "rowsRead": 9,
+          "rowsWritten": 2,
+          "wireBytes": 13,
+          "bodyBytes": 13,
+          "uploadBytes": 0,
+          "encoding": null,
+          "http": "2",
+          "colo": "YYZ",
+          "isolate": "id=5ffff794;n=1;age=51;deploy=qmwyfx-reset-0;colo=YYZ"
+        },
+        "fresh": {
+          "dns": {
+            "n": 5,
+            "min": 2.2,
+            "p50": 3,
+            "p95": 3.7,
+            "max": 3.7,
+            "mean": 3.1
+          },
+          "tcp": {
+            "n": 5,
+            "min": 4.6,
+            "p50": 5.4,
+            "p95": 6.6,
+            "max": 6.6,
+            "mean": 5.4
+          },
+          "tls": {
+            "n": 5,
+            "min": 14,
+            "p50": 15.2,
+            "p95": 16.6,
+            "max": 16.6,
+            "mean": 15.2
+          },
+          "wait": {
+            "n": 5,
+            "min": 90.7,
+            "p50": 101.5,
+            "p95": 102.7,
+            "max": 102.7,
+            "mean": 97.8
+          },
+          "transfer": {
+            "n": 5,
+            "min": 0.8,
+            "p50": 1.2,
+            "p95": 1.3,
+            "max": 1.3,
+            "mean": 1.1
+          },
+          "total": {
+            "n": 5,
+            "min": 114.8,
+            "p50": 125.6,
+            "p95": 128.9,
+            "max": 128.9,
+            "mean": 122.7
+          },
+          "server": {
+            "n": 5,
+            "min": 43,
+            "p50": 53,
+            "p95": 56,
+            "max": 56,
+            "mean": 50.2
+          },
+          "d1": {
+            "n": 5,
+            "min": 43,
+            "p50": 53,
+            "p95": 56,
+            "max": 56,
+            "mean": 50.2
+          },
+          "sql": {
+            "n": 5,
+            "min": 0.2,
+            "p50": 0.3,
+            "p95": 0.3,
+            "max": 0.3,
+            "mean": 0.3
+          },
+          "edge": {
+            "n": 5,
+            "min": 39.3,
+            "p50": 47.7,
+            "p95": 56.7,
+            "max": 56.7,
+            "mean": 47.6
+          }
+        },
+        "reused": {
+          "dns": {
+            "n": 28,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tcp": {
+            "n": 28,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tls": {
+            "n": 28,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "wait": {
+            "n": 28,
+            "min": 82.6,
+            "p50": 96.4,
+            "p95": 109.9,
+            "max": 118.1,
+            "mean": 97.4
+          },
+          "transfer": {
+            "n": 28,
+            "min": 0.3,
+            "p50": 1,
+            "p95": 1.3,
+            "max": 1.4,
+            "mean": 1
+          },
+          "total": {
+            "n": 28,
+            "min": 83.8,
+            "p50": 97.5,
+            "p95": 110.9,
+            "max": 118.4,
+            "mean": 98.5
+          },
+          "server": {
+            "n": 28,
+            "min": 43,
+            "p50": 54,
+            "p95": 68,
+            "max": 70,
+            "mean": 52.3
+          },
+          "d1": {
+            "n": 28,
+            "min": 43,
+            "p50": 54,
+            "p95": 68,
+            "max": 70,
+            "mean": 52.3
+          },
+          "sql": {
+            "n": 28,
+            "min": 0.3,
+            "p50": 0.3,
+            "p95": 0.3,
+            "max": 0.4,
+            "mean": 0.3
+          },
+          "edge": {
+            "n": 28,
+            "min": 37.5,
+            "p50": 43.1,
+            "p95": 54.6,
+            "max": 65.1,
+            "mean": 45.1
+          }
+        },
+        "newIsolates": 8,
+        "statuses": [200],
+        "d1Calls": 1,
+        "rowsRead": 9,
+        "rowsWritten": 2,
+        "wireBytes": 13,
+        "bodyBytes": 13,
+        "uploadBytes": 0,
+        "encoding": null,
+        "headers": {}
+      },
+      {
+        "name": "pull-heavy-page1",
+        "what": "POST /sync from cursor 0 for perf-heavy: the first page (1,000 events) of a new device's pull",
+        "cold": {
+          "status": 200,
+          "reused": false,
+          "phases": {
+            "dns": 3.571,
+            "tcp": 11.869,
+            "tls": 15.532,
+            "wait": 200.53,
+            "transfer": 78.63,
+            "total": 310.243,
+            "ttfb": 231.613
+          },
+          "serverMs": 121,
+          "d1Ms": [121],
+          "sqlMs": [14.29],
+          "rowsRead": 3607,
+          "rowsWritten": 1,
+          "wireBytes": 134804,
+          "bodyBytes": 940987,
+          "uploadBytes": 41,
+          "encoding": "zstd",
+          "http": "2",
+          "colo": "YYZ",
+          "isolate": "id=2718abd6;n=1;age=121;deploy=qmwyfx-pull-heavy-page1-0;colo=YYZ"
+        },
+        "fresh": {
+          "dns": {
+            "n": 4,
+            "min": 3,
+            "p50": 3,
+            "p95": 3.3,
+            "max": 3.3,
+            "mean": 3.2
+          },
+          "tcp": {
+            "n": 4,
+            "min": 5,
+            "p50": 6.1,
+            "p95": 6.6,
+            "max": 6.6,
+            "mean": 6
+          },
+          "tls": {
+            "n": 4,
+            "min": 12.2,
+            "p50": 12.3,
+            "p95": 14,
+            "max": 14,
+            "mean": 13.1
+          },
+          "wait": {
+            "n": 4,
+            "min": 199.8,
+            "p50": 234.2,
+            "p95": 470.7,
+            "max": 470.7,
+            "mean": 290
+          },
+          "transfer": {
+            "n": 4,
+            "min": 30.8,
+            "p50": 63.8,
+            "p95": 96.9,
+            "max": 96.9,
+            "mean": 65.4
+          },
+          "total": {
+            "n": 4,
+            "min": 288.1,
+            "p50": 290.7,
+            "p95": 556.2,
+            "max": 556.2,
+            "mean": 377.8
+          },
+          "server": {
+            "n": 4,
+            "min": 145,
+            "p50": 171,
+            "p95": 414,
+            "max": 414,
+            "mean": 226
+          },
+          "d1": {
+            "n": 4,
+            "min": 145,
+            "p50": 171,
+            "p95": 414,
+            "max": 414,
+            "mean": 226
+          },
+          "sql": {
+            "n": 4,
+            "min": 9.5,
+            "p50": 10,
+            "p95": 11.8,
+            "max": 11.8,
+            "mean": 10.5
+          },
+          "edge": {
+            "n": 4,
+            "min": 54.8,
+            "p50": 56.7,
+            "p95": 84.6,
+            "max": 84.6,
+            "mean": 64
+          }
+        },
+        "reused": {
+          "dns": {
+            "n": 20,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tcp": {
+            "n": 20,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tls": {
+            "n": 20,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "wait": {
+            "n": 20,
+            "min": 156,
+            "p50": 232.4,
+            "p95": 451.6,
+            "max": 510.5,
+            "mean": 261.9
+          },
+          "transfer": {
+            "n": 20,
+            "min": 3.8,
+            "p50": 76.9,
+            "p95": 314.9,
+            "max": 368.1,
+            "mean": 129.6
+          },
+          "total": {
+            "n": 20,
+            "min": 221.1,
+            "p50": 321.3,
+            "p95": 602.4,
+            "max": 753.1,
+            "mean": 391.7
+          },
+          "server": {
+            "n": 20,
+            "min": 91,
+            "p50": 151,
+            "p95": 402,
+            "max": 449,
+            "mean": 190.2
+          },
+          "d1": {
+            "n": 20,
+            "min": 91,
+            "p50": 151,
+            "p95": 402,
+            "max": 449,
+            "mean": 190.2
+          },
+          "sql": {
+            "n": 20,
+            "min": 8.6,
+            "p50": 9.7,
+            "p95": 13.1,
+            "max": 13.3,
+            "mean": 10.4
+          },
+          "edge": {
+            "n": 20,
+            "min": 49.2,
+            "p50": 64.6,
+            "p95": 139.5,
+            "max": 153.4,
+            "mean": 71.7
+          }
+        },
+        "newIsolates": 16,
+        "statuses": [200],
+        "d1Calls": 1,
+        "rowsRead": 3607,
+        "rowsWritten": 1,
+        "wireBytes": 134802,
+        "bodyBytes": 940987,
+        "uploadBytes": 41,
+        "encoding": "zstd",
+        "headers": {}
+      },
+      {
+        "name": "pull-heavy-full",
+        "what": "A new device's whole pull of perf-heavy (3580 events in 1 requests, one after another)",
+        "cold": null,
+        "fresh": {
+          "dns": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          },
+          "tcp": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          },
+          "tls": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          },
+          "wait": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          },
+          "transfer": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          },
+          "total": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          },
+          "server": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          },
+          "d1": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          },
+          "sql": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          },
+          "edge": {
+            "n": 0,
+            "min": null,
+            "p50": null,
+            "p95": null,
+            "max": null,
+            "mean": null
+          }
+        },
+        "reused": {
+          "total": {
+            "n": 30,
+            "min": 226,
+            "p50": 297.2,
+            "p95": 689.1,
+            "max": 777.7,
+            "mean": 365.5
+          },
+          "wait": {
+            "n": 30,
+            "min": 168.4,
+            "p50": 209.9,
+            "p95": 477.1,
+            "max": 595.6,
+            "mean": 260.9
+          },
+          "transfer": {
+            "n": 30,
+            "min": 3.2,
+            "p50": 77,
+            "p95": 302.6,
+            "max": 333.3,
+            "mean": 104.4
+          },
+          "server": {
+            "n": 30,
+            "min": 96,
+            "p50": 150,
+            "p95": 411,
+            "max": 420,
+            "mean": 183.8
+          },
+          "d1": {
+            "n": 30,
+            "min": 96,
+            "p50": 150,
+            "p95": 411,
+            "max": 420,
+            "mean": 183.8
+          },
+          "sql": {
+            "n": 30,
+            "min": 8.4,
+            "p50": 9.6,
+            "p95": 11.8,
+            "max": 12.7,
+            "mean": 9.8
+          }
+        },
+        "newIsolates": 4,
+        "statuses": [200],
+        "d1Calls": 1,
+        "rowsRead": 3607,
+        "rowsWritten": 1,
+        "wireBytes": 134768,
+        "bodyBytes": 940987,
+        "uploadBytes": 41,
+        "encoding": "zstd",
+        "headers": {}
+      },
+      {
+        "name": "pull-incremental",
+        "what": "POST /sync for perf-heavy with 5 rows new since the cursor",
+        "cold": {
+          "status": 200,
+          "reused": false,
+          "phases": {
+            "dns": 3.572,
+            "tcp": 7.895,
+            "tls": 13.816,
+            "wait": 121.513,
+            "transfer": 1.138,
+            "total": 148.046,
+            "ttfb": 146.908
+          },
+          "serverMs": 59,
+          "d1Ms": [59],
+          "sqlMs": [3.09],
+          "rowsRead": 25,
+          "rowsWritten": 1,
+          "wireBytes": 123,
+          "bodyBytes": 128,
+          "uploadBytes": 45,
+          "encoding": "zstd",
+          "http": "2",
+          "colo": "YYZ",
+          "isolate": "id=c8e703ac;n=1;age=59;deploy=qmwyfx-pull-incremental-0;colo=YYZ"
+        },
+        "fresh": {
+          "dns": {
+            "n": 3,
+            "min": 2.7,
+            "p50": 2.8,
+            "p95": 3.2,
+            "max": 3.2,
+            "mean": 2.9
+          },
+          "tcp": {
+            "n": 3,
+            "min": 4.9,
+            "p50": 5.2,
+            "p95": 6.3,
+            "max": 6.3,
+            "mean": 5.5
+          },
+          "tls": {
+            "n": 3,
+            "min": 14.9,
+            "p50": 15.7,
+            "p95": 17.3,
+            "max": 17.3,
+            "mean": 16
+          },
+          "wait": {
+            "n": 3,
+            "min": 99.4,
+            "p50": 101.1,
+            "p95": 102.7,
+            "max": 102.7,
+            "mean": 101.1
+          },
+          "transfer": {
+            "n": 3,
+            "min": 1.2,
+            "p50": 1.2,
+            "p95": 1.2,
+            "max": 1.2,
+            "mean": 1.2
+          },
+          "total": {
+            "n": 3,
+            "min": 124.7,
+            "p50": 127.6,
+            "p95": 127.8,
+            "max": 127.8,
+            "mean": 126.7
+          },
+          "server": {
+            "n": 3,
+            "min": 48,
+            "p50": 48,
+            "p95": 54,
+            "max": 54,
+            "mean": 50
+          },
+          "d1": {
+            "n": 3,
+            "min": 48,
+            "p50": 48,
+            "p95": 54,
+            "max": 54,
+            "mean": 50
+          },
+          "sql": {
+            "n": 3,
+            "min": 0.8,
+            "p50": 0.8,
+            "p95": 0.9,
+            "max": 0.9,
+            "mean": 0.8
+          },
+          "edge": {
+            "n": 3,
+            "min": 47.1,
+            "p50": 51.4,
+            "p95": 54.7,
+            "max": 54.7,
+            "mean": 51.1
+          }
+        },
+        "reused": {
+          "dns": {
+            "n": 18,
+            "min": 0,
+            "p50": 0,
+            "p95": 0.1,
+            "max": 0.1,
+            "mean": 0
+          },
+          "tcp": {
+            "n": 18,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tls": {
+            "n": 18,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "wait": {
+            "n": 18,
+            "min": 89.6,
+            "p50": 96,
+            "p95": 116.3,
+            "max": 116.3,
+            "mean": 98.8
+          },
+          "transfer": {
+            "n": 18,
+            "min": 0.3,
+            "p50": 1.2,
+            "p95": 1.3,
+            "max": 1.3,
+            "mean": 1.1
+          },
+          "total": {
+            "n": 18,
+            "min": 90.6,
+            "p50": 97.2,
+            "p95": 117.6,
+            "max": 117.6,
+            "mean": 100
+          },
+          "server": {
+            "n": 18,
+            "min": 44,
+            "p50": 51,
+            "p95": 60,
+            "max": 60,
+            "mean": 50.9
+          },
+          "d1": {
+            "n": 18,
+            "min": 44,
+            "p50": 51,
+            "p95": 60,
+            "max": 60,
+            "mean": 50.9
+          },
+          "sql": {
+            "n": 18,
+            "min": 0.7,
+            "p50": 0.9,
+            "p95": 1.2,
+            "max": 1.2,
+            "mean": 0.9
+          },
+          "edge": {
+            "n": 18,
+            "min": 36.2,
+            "p50": 45.7,
+            "p95": 70.3,
+            "max": 70.3,
+            "mean": 47.8
+          }
+        },
+        "newIsolates": 19,
+        "statuses": [200],
+        "d1Calls": 1,
+        "rowsRead": 25,
+        "rowsWritten": 1,
+        "wireBytes": 123,
+        "bodyBytes": 128,
+        "uploadBytes": 45,
+        "encoding": "zstd",
+        "headers": {}
+      },
+      {
+        "name": "admin-pin",
+        "what": "POST /admin/pin for perf-pin",
+        "cold": {
+          "status": 200,
+          "reused": false,
+          "phases": {
+            "dns": 3.064,
+            "tcp": 5.968,
+            "tls": 14.891,
+            "wait": 130.19,
+            "transfer": 0.747,
+            "total": 154.988,
+            "ttfb": 154.241
+          },
+          "serverMs": 53,
+          "d1Ms": [53],
+          "sqlMs": [0.29],
+          "rowsRead": 5,
+          "rowsWritten": 1,
+          "wireBytes": 11,
+          "bodyBytes": 11,
+          "uploadBytes": 36,
+          "encoding": null,
+          "http": "2",
+          "colo": "YYZ",
+          "isolate": "id=0a205624;n=1;age=53;deploy=qmwyfx-admin-pin-0;colo=YYZ"
+        },
+        "fresh": {
+          "dns": {
+            "n": 2,
+            "min": 2.8,
+            "p50": 2.8,
+            "p95": 2.9,
+            "max": 2.9,
+            "mean": 2.8
+          },
+          "tcp": {
+            "n": 2,
+            "min": 5.6,
+            "p50": 5.6,
+            "p95": 7.8,
+            "max": 7.8,
+            "mean": 6.7
+          },
+          "tls": {
+            "n": 2,
+            "min": 13.6,
+            "p50": 13.6,
+            "p95": 14.6,
+            "max": 14.6,
+            "mean": 14.1
+          },
+          "wait": {
+            "n": 2,
+            "min": 121.7,
+            "p50": 121.7,
+            "p95": 152.8,
+            "max": 152.8,
+            "mean": 137.2
+          },
+          "transfer": {
+            "n": 2,
+            "min": 1,
+            "p50": 1,
+            "p95": 1.1,
+            "max": 1.1,
+            "mean": 1
+          },
+          "total": {
+            "n": 2,
+            "min": 147.9,
+            "p50": 147.9,
+            "p95": 176.1,
+            "max": 176.1,
+            "mean": 162
+          },
+          "server": {
+            "n": 2,
+            "min": 55,
+            "p50": 55,
+            "p95": 60,
+            "max": 60,
+            "mean": 57.5
+          },
+          "d1": {
+            "n": 2,
+            "min": 55,
+            "p50": 55,
+            "p95": 60,
+            "max": 60,
+            "mean": 57.5
+          },
+          "sql": {
+            "n": 2,
+            "min": 0.2,
+            "p50": 0.2,
+            "p95": 0.2,
+            "max": 0.2,
+            "mean": 0.2
+          },
+          "edge": {
+            "n": 2,
+            "min": 66.7,
+            "p50": 66.7,
+            "p95": 92.8,
+            "max": 92.8,
+            "mean": 79.7
+          }
+        },
+        "reused": {
+          "dns": {
+            "n": 19,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tcp": {
+            "n": 19,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tls": {
+            "n": 19,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "wait": {
+            "n": 19,
+            "min": 83.7,
+            "p50": 101.5,
+            "p95": 130.6,
+            "max": 130.6,
+            "mean": 104
+          },
+          "transfer": {
+            "n": 19,
+            "min": 0.7,
+            "p50": 1.2,
+            "p95": 1.3,
+            "max": 1.3,
+            "mean": 1.2
+          },
+          "total": {
+            "n": 19,
+            "min": 85,
+            "p50": 102.5,
+            "p95": 131.8,
+            "max": 131.8,
+            "mean": 105.3
+          },
+          "server": {
+            "n": 19,
+            "min": 42,
+            "p50": 52,
+            "p95": 85,
+            "max": 85,
+            "mean": 56.1
+          },
+          "d1": {
+            "n": 19,
+            "min": 42,
+            "p50": 52,
+            "p95": 85,
+            "max": 85,
+            "mean": 56.1
+          },
+          "sql": {
+            "n": 19,
+            "min": 0.2,
+            "p50": 0.3,
+            "p95": 1,
+            "max": 1,
+            "mean": 0.3
+          },
+          "edge": {
+            "n": 19,
+            "min": 37.7,
+            "p50": 45.2,
+            "p95": 71.3,
+            "max": 71.3,
+            "mean": 47.9
+          }
+        },
+        "newIsolates": 20,
+        "statuses": [200],
+        "d1Calls": 1,
+        "rowsRead": 5,
+        "rowsWritten": 1,
+        "wireBytes": 11,
+        "bodyBytes": 11,
+        "uploadBytes": 36,
+        "encoding": null,
+        "headers": {}
+      },
+      {
+        "name": "admin-events-new",
+        "what": "GET /admin/events?user=perf-new (0 events)",
+        "cold": {
+          "status": 200,
+          "reused": false,
+          "phases": {
+            "dns": 3.711,
+            "tcp": 5.952,
+            "tls": 13.542,
+            "wait": 115.673,
+            "transfer": 0.262,
+            "total": 139.233,
+            "ttfb": 138.971
+          },
+          "serverMs": 30,
+          "d1Ms": [30],
+          "sqlMs": [0.32],
+          "rowsRead": 4,
+          "rowsWritten": 0,
+          "wireBytes": 2,
+          "bodyBytes": 2,
+          "uploadBytes": 0,
+          "encoding": null,
+          "http": "2",
+          "colo": "YYZ",
+          "isolate": "id=33a7ff7f;n=1;age=30;deploy=qmwyfx-admin-events-new-0;colo=YYZ"
+        },
+        "fresh": {
+          "dns": {
+            "n": 2,
+            "min": 2.9,
+            "p50": 2.9,
+            "p95": 3,
+            "max": 3,
+            "mean": 3
+          },
+          "tcp": {
+            "n": 2,
+            "min": 4.9,
+            "p50": 4.9,
+            "p95": 5,
+            "max": 5,
+            "mean": 4.9
+          },
+          "tls": {
+            "n": 2,
+            "min": 13,
+            "p50": 13,
+            "p95": 14.7,
+            "max": 14.7,
+            "mean": 13.8
+          },
+          "wait": {
+            "n": 2,
+            "min": 75.6,
+            "p50": 75.6,
+            "p95": 83.7,
+            "max": 83.7,
+            "mean": 79.6
+          },
+          "transfer": {
+            "n": 2,
+            "min": 0.8,
+            "p50": 0.8,
+            "p95": 0.8,
+            "max": 0.8,
+            "mean": 0.8
+          },
+          "total": {
+            "n": 2,
+            "min": 99,
+            "p50": 99,
+            "p95": 105.5,
+            "max": 105.5,
+            "mean": 102.3
+          },
+          "server": {
+            "n": 2,
+            "min": 29,
+            "p50": 29,
+            "p95": 31,
+            "max": 31,
+            "mean": 30
+          },
+          "d1": {
+            "n": 2,
+            "min": 29,
+            "p50": 29,
+            "p95": 31,
+            "max": 31,
+            "mean": 30
+          },
+          "sql": {
+            "n": 2,
+            "min": 0.2,
+            "p50": 0.2,
+            "p95": 0.4,
+            "max": 0.4,
+            "mean": 0.3
+          },
+          "edge": {
+            "n": 2,
+            "min": 44.6,
+            "p50": 44.6,
+            "p95": 54.7,
+            "max": 54.7,
+            "mean": 49.6
+          }
+        },
+        "reused": {
+          "dns": {
+            "n": 20,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tcp": {
+            "n": 20,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tls": {
+            "n": 20,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "wait": {
+            "n": 20,
+            "min": 59.5,
+            "p50": 75,
+            "p95": 92.6,
+            "max": 102.7,
+            "mean": 76.9
+          },
+          "transfer": {
+            "n": 20,
+            "min": 0.4,
+            "p50": 1.2,
+            "p95": 1.4,
+            "max": 1.4,
+            "mean": 1.1
+          },
+          "total": {
+            "n": 20,
+            "min": 60.8,
+            "p50": 76.4,
+            "p95": 93.9,
+            "max": 104.1,
+            "mean": 78.2
+          },
+          "server": {
+            "n": 20,
+            "min": 23,
+            "p50": 30,
+            "p95": 44,
+            "max": 50,
+            "mean": 31.1
+          },
+          "d1": {
+            "n": 20,
+            "min": 23,
+            "p50": 30,
+            "p95": 44,
+            "max": 50,
+            "mean": 31.1
+          },
+          "sql": {
+            "n": 20,
+            "min": 0.2,
+            "p50": 0.3,
+            "p95": 0.3,
+            "max": 0.3,
+            "mean": 0.3
+          },
+          "edge": {
+            "n": 20,
+            "min": 35.5,
+            "p50": 43.3,
+            "p95": 57.2,
+            "max": 64.7,
+            "mean": 45.8
+          }
+        },
+        "newIsolates": 18,
+        "statuses": [200],
+        "d1Calls": 1,
+        "rowsRead": 4,
+        "rowsWritten": 0,
+        "wireBytes": 2,
+        "bodyBytes": 2,
+        "uploadBytes": 0,
+        "encoding": null,
+        "headers": {}
+      },
+      {
+        "name": "admin-events-u07",
+        "what": "GET /admin/events?user=perf-u07 (116 events)",
+        "cold": null,
+        "fresh": {
+          "dns": {
+            "n": 8,
+            "min": 2.4,
+            "p50": 2.7,
+            "p95": 3.2,
+            "max": 3.2,
+            "mean": 2.8
+          },
+          "tcp": {
+            "n": 8,
+            "min": 4.4,
+            "p50": 5.5,
+            "p95": 9.2,
+            "max": 9.2,
+            "mean": 5.9
+          },
+          "tls": {
+            "n": 8,
+            "min": 11.4,
+            "p50": 13.1,
+            "p95": 20.5,
+            "max": 20.5,
+            "mean": 14.1
+          },
+          "wait": {
+            "n": 8,
+            "min": 74.1,
+            "p50": 77.7,
+            "p95": 218.1,
+            "max": 218.1,
+            "mean": 103.1
+          },
+          "transfer": {
+            "n": 8,
+            "min": 0.8,
+            "p50": 2.8,
+            "p95": 12.7,
+            "max": 12.7,
+            "mean": 3.9
+          },
+          "total": {
+            "n": 8,
+            "min": 98,
+            "p50": 108.6,
+            "p95": 244.5,
+            "max": 244.5,
+            "mean": 129.8
+          },
+          "server": {
+            "n": 8,
+            "min": 27,
+            "p50": 30,
+            "p95": 162,
+            "max": 162,
+            "mean": 50.5
+          },
+          "d1": {
+            "n": 8,
+            "min": 27,
+            "p50": 30,
+            "p95": 162,
+            "max": 162,
+            "mean": 50.5
+          },
+          "sql": {
+            "n": 8,
+            "min": 0.4,
+            "p50": 0.5,
+            "p95": 3.2,
+            "max": 3.2,
+            "mean": 1
+          },
+          "edge": {
+            "n": 8,
+            "min": 43.5,
+            "p50": 50.2,
+            "p95": 67.5,
+            "max": 67.5,
+            "mean": 52.6
+          }
+        },
+        "reused": {
+          "dns": {
+            "n": 27,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tcp": {
+            "n": 27,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tls": {
+            "n": 27,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "wait": {
+            "n": 27,
+            "min": 67.2,
+            "p50": 84.7,
+            "p95": 114.7,
+            "max": 204.7,
+            "mean": 90.7
+          },
+          "transfer": {
+            "n": 27,
+            "min": 1,
+            "p50": 2.1,
+            "p95": 3.8,
+            "max": 4.8,
+            "mean": 2.4
+          },
+          "total": {
+            "n": 27,
+            "min": 68.3,
+            "p50": 87.7,
+            "p95": 116.4,
+            "max": 205.8,
+            "mean": 93.2
+          },
+          "server": {
+            "n": 27,
+            "min": 24,
+            "p50": 38,
+            "p95": 63,
+            "max": 162,
+            "mean": 42.8
+          },
+          "d1": {
+            "n": 27,
+            "min": 24,
+            "p50": 38,
+            "p95": 63,
+            "max": 162,
+            "mean": 42.8
+          },
+          "sql": {
+            "n": 27,
+            "min": 0.4,
+            "p50": 0.5,
+            "p95": 1.3,
+            "max": 1.4,
+            "mean": 0.6
+          },
+          "edge": {
+            "n": 27,
+            "min": 35.1,
+            "p50": 43.2,
+            "p95": 69.1,
+            "max": 76.7,
+            "mean": 47.9
+          }
+        },
+        "newIsolates": 5,
+        "statuses": [200],
+        "d1Calls": 1,
+        "rowsRead": 121,
+        "rowsWritten": 0,
+        "wireBytes": 5168,
+        "bodyBytes": 29525,
+        "uploadBytes": 0,
+        "encoding": "zstd",
+        "headers": {}
+      },
+      {
+        "name": "admin-events-typical",
+        "what": "GET /admin/events?user=perf-typical (881 events)",
+        "cold": null,
+        "fresh": {
+          "dns": {
+            "n": 10,
+            "min": 2.5,
+            "p50": 3.1,
+            "p95": 3.3,
+            "max": 3.3,
+            "mean": 3.1
+          },
+          "tcp": {
+            "n": 10,
+            "min": 4.4,
+            "p50": 4.9,
+            "p95": 6.3,
+            "max": 6.3,
+            "mean": 5.1
+          },
+          "tls": {
+            "n": 10,
+            "min": 10.9,
+            "p50": 13.2,
+            "p95": 18.3,
+            "max": 18.3,
+            "mean": 13.7
+          },
+          "wait": {
+            "n": 10,
+            "min": 100.1,
+            "p50": 113.6,
+            "p95": 158.1,
+            "max": 158.1,
+            "mean": 120
+          },
+          "transfer": {
+            "n": 10,
+            "min": 2.3,
+            "p50": 37.9,
+            "p95": 254.7,
+            "max": 254.7,
+            "mean": 98
+          },
+          "total": {
+            "n": 10,
+            "min": 138.7,
+            "p50": 171.7,
+            "p95": 437.3,
+            "max": 437.3,
+            "mean": 240
+          },
+          "server": {
+            "n": 10,
+            "min": 46,
+            "p50": 61,
+            "p95": 94,
+            "max": 94,
+            "mean": 65
+          },
+          "d1": {
+            "n": 10,
+            "min": 46,
+            "p50": 61,
+            "p95": 94,
+            "max": 94,
+            "mean": 65
+          },
+          "sql": {
+            "n": 10,
+            "min": 1.7,
+            "p50": 2.1,
+            "p95": 3.7,
+            "max": 3.7,
+            "mean": 2.4
+          },
+          "edge": {
+            "n": 10,
+            "min": 40.1,
+            "p50": 52.6,
+            "p95": 72.1,
+            "max": 72.1,
+            "mean": 55
+          }
+        },
+        "reused": {
+          "dns": {
+            "n": 29,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tcp": {
+            "n": 29,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tls": {
+            "n": 29,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "wait": {
+            "n": 29,
+            "min": 87.2,
+            "p50": 119.4,
+            "p95": 373,
+            "max": 418.3,
+            "mean": 144.9
+          },
+          "transfer": {
+            "n": 29,
+            "min": 8.1,
+            "p50": 40.8,
+            "p95": 252.2,
+            "max": 286.4,
+            "mean": 72.2
+          },
+          "total": {
+            "n": 29,
+            "min": 119.5,
+            "p50": 159,
+            "p95": 584.4,
+            "max": 625.4,
+            "mean": 217.2
+          },
+          "server": {
+            "n": 29,
+            "min": 39,
+            "p50": 69,
+            "p95": 288,
+            "max": 318,
+            "mean": 84.8
+          },
+          "d1": {
+            "n": 29,
+            "min": 39,
+            "p50": 69,
+            "p95": 288,
+            "max": 318,
+            "mean": 84.8
+          },
+          "sql": {
+            "n": 29,
+            "min": 1.5,
+            "p50": 2.1,
+            "p95": 2.9,
+            "max": 3.1,
+            "mean": 2.1
+          },
+          "edge": {
+            "n": 29,
+            "min": 38.3,
+            "p50": 52,
+            "p95": 60.5,
+            "max": 322.3,
+            "mean": 60.1
+          }
+        },
+        "newIsolates": 1,
+        "statuses": [200],
+        "d1Calls": 1,
+        "rowsRead": 886,
+        "rowsWritten": 0,
+        "wireBytes": 35446,
+        "bodyBytes": 229061,
+        "uploadBytes": 0,
+        "encoding": "zstd",
+        "headers": {}
+      },
+      {
+        "name": "admin-events-heavy",
+        "what": "GET /admin/events?user=perf-heavy (3580 events)",
+        "cold": {
+          "status": 200,
+          "reused": false,
+          "phases": {
+            "dns": 1.948,
+            "tcp": 11.498,
+            "tls": 15.439,
+            "wait": 175.718,
+            "transfer": 70.537,
+            "total": 275.215,
+            "ttfb": 204.678
+          },
+          "serverMs": 102,
+          "d1Ms": [102],
+          "sqlMs": [11.57],
+          "rowsRead": 3585,
+          "rowsWritten": 0,
+          "wireBytes": 134692,
+          "bodyBytes": 940684,
+          "uploadBytes": 0,
+          "encoding": "zstd",
+          "http": "2",
+          "colo": "YYZ",
+          "isolate": "id=20f8f806;n=1;age=102;deploy=qmwyfx-admin-events-heavy-0;colo=YYZ"
+        },
+        "fresh": {
+          "dns": {
+            "n": 3,
+            "min": 2.1,
+            "p50": 3.2,
+            "p95": 3.2,
+            "max": 3.2,
+            "mean": 2.8
+          },
+          "tcp": {
+            "n": 3,
+            "min": 5.3,
+            "p50": 5.5,
+            "p95": 6.4,
+            "max": 6.4,
+            "mean": 5.7
+          },
+          "tls": {
+            "n": 3,
+            "min": 14,
+            "p50": 14.5,
+            "p95": 16.7,
+            "max": 16.7,
+            "mean": 15.1
+          },
+          "wait": {
+            "n": 3,
+            "min": 175.5,
+            "p50": 209.2,
+            "p95": 378.7,
+            "max": 378.7,
+            "mean": 254.5
+          },
+          "transfer": {
+            "n": 3,
+            "min": 51.7,
+            "p50": 68.1,
+            "p95": 328.9,
+            "max": 328.9,
+            "mean": 149.6
+          },
+          "total": {
+            "n": 3,
+            "min": 268.8,
+            "p50": 453.2,
+            "p95": 561.2,
+            "max": 561.2,
+            "mean": 427.7
+          },
+          "server": {
+            "n": 3,
+            "min": 101,
+            "p50": 148,
+            "p95": 317,
+            "max": 317,
+            "mean": 188.7
+          },
+          "d1": {
+            "n": 3,
+            "min": 101,
+            "p50": 148,
+            "p95": 317,
+            "max": 317,
+            "mean": 188.7
+          },
+          "sql": {
+            "n": 3,
+            "min": 7.9,
+            "p50": 8,
+            "p95": 8.3,
+            "max": 8.3,
+            "mean": 8.1
+          },
+          "edge": {
+            "n": 3,
+            "min": 61.2,
+            "p50": 61.7,
+            "p95": 74.5,
+            "max": 74.5,
+            "mean": 65.8
+          }
+        },
+        "reused": {
+          "dns": {
+            "n": 17,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tcp": {
+            "n": 17,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tls": {
+            "n": 17,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "wait": {
+            "n": 17,
+            "min": 118,
+            "p50": 199.1,
+            "p95": 528.7,
+            "max": 528.7,
+            "mean": 227.4
+          },
+          "transfer": {
+            "n": 17,
+            "min": 3.5,
+            "p50": 71.3,
+            "p95": 297.5,
+            "max": 297.5,
+            "mean": 140
+          },
+          "total": {
+            "n": 17,
+            "min": 171.5,
+            "p50": 350.8,
+            "p95": 706,
+            "max": 706,
+            "mean": 367.5
+          },
+          "server": {
+            "n": 17,
+            "min": 62,
+            "p50": 146,
+            "p95": 387,
+            "max": 387,
+            "mean": 155.1
+          },
+          "d1": {
+            "n": 17,
+            "min": 62,
+            "p50": 146,
+            "p95": 387,
+            "max": 387,
+            "mean": 155.1
+          },
+          "sql": {
+            "n": 17,
+            "min": 6.2,
+            "p50": 7.4,
+            "p95": 8.3,
+            "max": 8.3,
+            "mean": 7.3
+          },
+          "edge": {
+            "n": 17,
+            "min": 45.9,
+            "p50": 62.6,
+            "p95": 157.6,
+            "max": 157.6,
+            "mean": 72.2
+          }
+        },
+        "newIsolates": 21,
+        "statuses": [200],
+        "d1Calls": 1,
+        "rowsRead": 3585,
+        "rowsWritten": 0,
+        "wireBytes": 134698,
+        "bodyBytes": 940684,
+        "uploadBytes": 0,
+        "encoding": "zstd",
+        "headers": {}
+      },
+      {
+        "name": "admin-users-1",
+        "what": "GET /admin/users with 1 accounts",
+        "cold": null,
+        "fresh": {
+          "dns": {
+            "n": 9,
+            "min": 1.4,
+            "p50": 2.7,
+            "p95": 3.1,
+            "max": 3.1,
+            "mean": 2.5
+          },
+          "tcp": {
+            "n": 9,
+            "min": 4.4,
+            "p50": 5.3,
+            "p95": 8,
+            "max": 8,
+            "mean": 5.4
+          },
+          "tls": {
+            "n": 9,
+            "min": 11.3,
+            "p50": 12.2,
+            "p95": 20.8,
+            "max": 20.8,
+            "mean": 13.7
+          },
+          "wait": {
+            "n": 9,
+            "min": 68.8,
+            "p50": 81.5,
+            "p95": 96.7,
+            "max": 96.7,
+            "mean": 81.4
+          },
+          "transfer": {
+            "n": 9,
+            "min": 0.2,
+            "p50": 0.7,
+            "p95": 6.9,
+            "max": 6.9,
+            "mean": 1.3
+          },
+          "total": {
+            "n": 9,
+            "min": 87.2,
+            "p50": 103.6,
+            "p95": 119.2,
+            "max": 119.2,
+            "mean": 104.3
+          },
+          "server": {
+            "n": 9,
+            "min": 23,
+            "p50": 31,
+            "p95": 43,
+            "max": 43,
+            "mean": 31.4
+          },
+          "d1": {
+            "n": 9,
+            "min": 23,
+            "p50": 31,
+            "p95": 43,
+            "max": 43,
+            "mean": 31.4
+          },
+          "sql": {
+            "n": 9,
+            "min": 0.2,
+            "p50": 0.3,
+            "p95": 0.4,
+            "max": 0.4,
+            "mean": 0.3
+          },
+          "edge": {
+            "n": 9,
+            "min": 39.3,
+            "p50": 48.5,
+            "p95": 61.7,
+            "max": 61.7,
+            "mean": 50
+          }
+        },
+        "reused": {
+          "dns": {
+            "n": 26,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tcp": {
+            "n": 26,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tls": {
+            "n": 26,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "wait": {
+            "n": 26,
+            "min": 63.4,
+            "p50": 78,
+            "p95": 111.4,
+            "max": 118,
+            "mean": 82
+          },
+          "transfer": {
+            "n": 26,
+            "min": 0.6,
+            "p50": 1.2,
+            "p95": 1.4,
+            "max": 1.4,
+            "mean": 1.1
+          },
+          "total": {
+            "n": 26,
+            "min": 64.7,
+            "p50": 79.1,
+            "p95": 112.4,
+            "max": 118.7,
+            "mean": 83.3
+          },
+          "server": {
+            "n": 26,
+            "min": 22,
+            "p50": 27,
+            "p95": 38,
+            "max": 48,
+            "mean": 30.1
+          },
+          "d1": {
+            "n": 26,
+            "min": 22,
+            "p50": 27,
+            "p95": 38,
+            "max": 48,
+            "mean": 30.1
+          },
+          "sql": {
+            "n": 26,
+            "min": 0.2,
+            "p50": 0.3,
+            "p95": 0.4,
+            "max": 0.4,
+            "mean": 0.3
+          },
+          "edge": {
+            "n": 26,
+            "min": 36.4,
+            "p50": 47.6,
+            "p95": 83,
+            "max": 86.4,
+            "mean": 52
+          }
+        },
+        "newIsolates": 5,
+        "statuses": [200],
+        "d1Calls": 1,
+        "rowsRead": 5,
+        "rowsWritten": 0,
+        "wireBytes": 105,
+        "bodyBytes": 114,
+        "uploadBytes": 0,
+        "encoding": "zstd",
+        "headers": {}
+      },
+      {
+        "name": "admin-users-10",
+        "what": "GET /admin/users with 10 accounts",
+        "cold": null,
+        "fresh": {
+          "dns": {
+            "n": 10,
+            "min": 1.8,
+            "p50": 3,
+            "p95": 3.2,
+            "max": 3.2,
+            "mean": 2.9
+          },
+          "tcp": {
+            "n": 10,
+            "min": 4.7,
+            "p50": 5,
+            "p95": 5.9,
+            "max": 5.9,
+            "mean": 5.3
+          },
+          "tls": {
+            "n": 10,
+            "min": 12.4,
+            "p50": 13.2,
+            "p95": 16.2,
+            "max": 16.2,
+            "mean": 13.8
+          },
+          "wait": {
+            "n": 10,
+            "min": 65.2,
+            "p50": 76,
+            "p95": 103.3,
+            "max": 103.3,
+            "mean": 79.9
+          },
+          "transfer": {
+            "n": 10,
+            "min": 0.4,
+            "p50": 0.9,
+            "p95": 1.3,
+            "max": 1.3,
+            "mean": 0.9
+          },
+          "total": {
+            "n": 10,
+            "min": 85.7,
+            "p50": 98.5,
+            "p95": 125.1,
+            "max": 125.1,
+            "mean": 102.8
+          },
+          "server": {
+            "n": 10,
+            "min": 24,
+            "p50": 28,
+            "p95": 39,
+            "max": 39,
+            "mean": 30.6
+          },
+          "d1": {
+            "n": 10,
+            "min": 24,
+            "p50": 28,
+            "p95": 39,
+            "max": 39,
+            "mean": 30.6
+          },
+          "sql": {
+            "n": 10,
+            "min": 0.2,
+            "p50": 0.3,
+            "p95": 0.4,
+            "max": 0.4,
+            "mean": 0.3
+          },
+          "edge": {
+            "n": 10,
+            "min": 39.2,
+            "p50": 47.7,
+            "p95": 64.3,
+            "max": 64.3,
+            "mean": 49.3
+          }
+        },
+        "reused": {
+          "dns": {
+            "n": 28,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tcp": {
+            "n": 28,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tls": {
+            "n": 28,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "wait": {
+            "n": 28,
+            "min": 61.5,
+            "p50": 75.7,
+            "p95": 104.6,
+            "max": 120.8,
+            "mean": 79.2
+          },
+          "transfer": {
+            "n": 28,
+            "min": 0.7,
+            "p50": 1.2,
+            "p95": 1.3,
+            "max": 1.4,
+            "mean": 1.2
+          },
+          "total": {
+            "n": 28,
+            "min": 62.9,
+            "p50": 77.1,
+            "p95": 105.9,
+            "max": 122.3,
+            "mean": 80.5
+          },
+          "server": {
+            "n": 28,
+            "min": 22,
+            "p50": 32,
+            "p95": 51,
+            "max": 54,
+            "mean": 33
+          },
+          "d1": {
+            "n": 28,
+            "min": 22,
+            "p50": 32,
+            "p95": 51,
+            "max": 54,
+            "mean": 33
+          },
+          "sql": {
+            "n": 28,
+            "min": 0.2,
+            "p50": 0.3,
+            "p95": 0.4,
+            "max": 0.4,
+            "mean": 0.3
+          },
+          "edge": {
+            "n": 28,
+            "min": 34.6,
+            "p50": 44.3,
+            "p95": 60.8,
+            "max": 66.8,
+            "mean": 46.2
+          }
+        },
+        "newIsolates": 2,
+        "statuses": [200],
+        "d1Calls": 1,
+        "rowsRead": 14,
+        "rowsWritten": 0,
+        "wireBytes": 268,
+        "bodyBytes": 1108,
+        "uploadBytes": 0,
+        "encoding": "zstd",
+        "headers": {}
+      },
+      {
+        "name": "admin-users-25",
+        "what": "GET /admin/users with 25 accounts",
+        "cold": {
+          "status": 200,
+          "reused": false,
+          "phases": {
+            "dns": 3.718,
+            "tcp": 6.107,
+            "tls": 15.952,
+            "wait": 101.093,
+            "transfer": 0.257,
+            "total": 127.225,
+            "ttfb": 126.968
+          },
+          "serverMs": 26,
+          "d1Ms": [26],
+          "sqlMs": [0.37],
+          "rowsRead": 29,
+          "rowsWritten": 0,
+          "wireBytes": 458,
+          "bodyBytes": 2745,
+          "uploadBytes": 0,
+          "encoding": "zstd",
+          "http": "2",
+          "colo": "YYZ",
+          "isolate": "id=ec06ff4b;n=1;age=26;deploy=qmwyfx-admin-users-25-0;colo=YYZ"
+        },
+        "fresh": {
+          "dns": {
+            "n": 3,
+            "min": 3,
+            "p50": 3.1,
+            "p95": 3.1,
+            "max": 3.1,
+            "mean": 3.1
+          },
+          "tcp": {
+            "n": 3,
+            "min": 5.3,
+            "p50": 5.8,
+            "p95": 5.9,
+            "max": 5.9,
+            "mean": 5.7
+          },
+          "tls": {
+            "n": 3,
+            "min": 13.3,
+            "p50": 13.5,
+            "p95": 14.3,
+            "max": 14.3,
+            "mean": 13.7
+          },
+          "wait": {
+            "n": 3,
+            "min": 75.2,
+            "p50": 78.7,
+            "p95": 82,
+            "max": 82,
+            "mean": 78.6
+          },
+          "transfer": {
+            "n": 3,
+            "min": 1.3,
+            "p50": 1.3,
+            "p95": 1.3,
+            "max": 1.3,
+            "mean": 1.3
+          },
+          "total": {
+            "n": 3,
+            "min": 99.8,
+            "p50": 101.9,
+            "p95": 105.5,
+            "max": 105.5,
+            "mean": 102.4
+          },
+          "server": {
+            "n": 3,
+            "min": 25,
+            "p50": 30,
+            "p95": 33,
+            "max": 33,
+            "mean": 29.3
+          },
+          "d1": {
+            "n": 3,
+            "min": 25,
+            "p50": 30,
+            "p95": 33,
+            "max": 33,
+            "mean": 29.3
+          },
+          "sql": {
+            "n": 3,
+            "min": 0.3,
+            "p50": 0.4,
+            "p95": 0.4,
+            "max": 0.4,
+            "mean": 0.3
+          },
+          "edge": {
+            "n": 3,
+            "min": 48.7,
+            "p50": 49,
+            "p95": 50.2,
+            "max": 50.2,
+            "mean": 49.3
+          }
+        },
+        "reused": {
+          "dns": {
+            "n": 17,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tcp": {
+            "n": 17,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "tls": {
+            "n": 17,
+            "min": 0,
+            "p50": 0,
+            "p95": 0,
+            "max": 0,
+            "mean": 0
+          },
+          "wait": {
+            "n": 17,
+            "min": 64.1,
+            "p50": 76,
+            "p95": 121.4,
+            "max": 121.4,
+            "mean": 78.8
+          },
+          "transfer": {
+            "n": 17,
+            "min": 0.2,
+            "p50": 1,
+            "p95": 1.3,
+            "max": 1.3,
+            "mean": 0.8
+          },
+          "total": {
+            "n": 17,
+            "min": 64.3,
+            "p50": 77.2,
+            "p95": 122.8,
+            "max": 122.8,
+            "mean": 79.8
+          },
+          "server": {
+            "n": 17,
+            "min": 24,
+            "p50": 33,
+            "p95": 57,
+            "max": 57,
+            "mean": 33.2
+          },
+          "d1": {
+            "n": 17,
+            "min": 24,
+            "p50": 33,
+            "p95": 57,
+            "max": 57,
+            "mean": 33.2
+          },
+          "sql": {
+            "n": 17,
+            "min": 0.2,
+            "p50": 0.3,
+            "p95": 0.5,
+            "max": 0.5,
+            "mean": 0.3
+          },
+          "edge": {
+            "n": 17,
+            "min": 34.8,
+            "p50": 43.3,
+            "p95": 64.4,
+            "max": 64.4,
+            "mean": 45.6
+          }
+        },
+        "newIsolates": 21,
+        "statuses": [200],
+        "d1Calls": 1,
+        "rowsRead": 29,
+        "rowsWritten": 0,
+        "wireBytes": 458,
+        "bodyBytes": 2745,
+        "uploadBytes": 0,
+        "encoding": "zstd",
+        "headers": {}
+      }
+    ],
+    "run": "qmwyfx"
+  },
+  "budget": {
+    "harness": {
+      "requests": 857,
+      "rowsRead": 506234,
+      "rowsWritten": 4715
+    },
+    "d1Before": {
+      "uuid": "c08d1799-9d32-4b8a-afc4-cfeaeedf5fc8",
+      "name": "ccp-study-bench",
+      "created_at": "2026-12-16T16:08:56.170Z",
+      "num_tables": 5,
+      "running_in_region": "ENAM",
+      "read_replication": {
+        "mode": "disabled"
+      },
+      "jurisdiction": null,
+      "database_size": 4460544,
+      "read_queries_24h": 21503,
+      "write_queries_24h": 3641,
+      "rows_read_24h": 2644838,
+      "rows_written_24h": 42044
+    },
+    "d1After": {
+      "uuid": "c08d1799-9d32-4b8a-afc4-cfeaeedf5fc8",
+      "name": "ccp-study-bench",
+      "created_at": "2026-12-16T16:08:56.170Z",
+      "num_tables": 5,
+      "running_in_region": "ENAM",
+      "read_replication": {
+        "mode": "disabled"
+      },
+      "jurisdiction": null,
+      "database_size": 4874240,
+      "read_queries_24h": 23779,
+      "write_queries_24h": 4310,
+      "rows_read_24h": 3149541,
+      "rows_written_24h": 46716
+    }
+  },
+  "finishedAt": "2026-12-16T21:26:40.876Z"
+}

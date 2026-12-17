@@ -1,0 +1,19 @@
+# A copy of the accounts API for benchmarks only (perf/README.md): the same code as api/, its own D1 database,
+# so timing runs never touch the real accounts. Delete both with `wrangler delete` and `wrangler d1 delete`.
+# `main` is a wrapper that runs the real handler of api/src/index.ts unchanged and times each D1 call
+# (perf/bench-entry.ts).
+name = "ccp-study-api-bench"
+main = "bench-entry.ts"
+compatibility_date = "2026-06-01"
+workers_dev = true
+
+[vars]
+ADMINS = "bench-admin"
+ORIGINS = "http://localhost:5173,http://localhost:4173"
+# `pnpm perf` deploys with `--var BENCH_DEPLOY:<id>`, so a response names the deploy that answered it.
+BENCH_DEPLOY = "manual"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ccp-study-bench"
+database_id = "c08d1799-9d32-4b8a-afc4-cfeaeedf5fc8"

@@ -28,6 +28,8 @@
     "check": "node scripts/parallel.ts typecheck lint content:validate test",
     "e2e": "playwright test",
     "e2e:timings": "node scripts/e2e/timings.ts",
+    "perf": "node perf/run.ts",
+    "perf:pipeline": "node perf/pipeline/run.ts",
     "verify": "node scripts/parallel.ts check build && pnpm e2e",
     "site:deploy": "node scripts/site-deploy.ts"
   },

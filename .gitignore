@@ -10,4 +10,6 @@ test-results/
 *.tsbuildinfo
 .claude/worktrees/
 .wrangler/
+# pnpm perf: the benchmark build and raw run output (perf/README.md)
+perf/.build/
 blob-report/
