@@ -1205,14 +1205,44 @@ type Event = Base & (
 A login screen asks for a username and a 4-digit PIN before anything else, and Create account makes the account on the spot; the API (`api/src/index.ts`, schema in `api/schema.sql`) answers with a bearer token kept in localStorage.
 The local event log stays the source of truth, and sync carries the same data a backup holds: events are stored once by id, and kv records keep the newer `updatedAt`, except `preMigration` and `schemaVersion`, which describe one browser.
 Each sync pushes the events after a `pushedThrough` watermark and pulls the rows after a server cursor, leaving out the request's own writes; when the server's event count differs from the browser's, the next sync pushes the whole log once.
+A pull carries up to 5,000 rows, so a new device gets even a heavy log (3,580 events, about 1 MB of JSON) in one response, while the Worker's CPU for it stays inside the free plan's 10 ms.
+Each request makes one D1 round trip where it can, because a trip costs about 30 ms (55 ms for a write) from a Worker that is not next to the database, while its SQL takes under 1 ms.
+The session check runs in the same batch as the work, and every statement in it takes its user from the session in its own SQL, so it reads and writes nothing for an ended session, an old epoch or a non-admin; a sync's pull runs ahead of its writes in that batch, which leaves out its own rows.
+A login takes two round trips, because the PIN check needs the stored salt and D1 has no SHA-256: the first reads the account, the Worker checks the PIN, and the second writes the outcome.
+For the right PIN that is the new session with the count of wrong PINs cleared, in one batch that opens no session if a burst of wrong PINs locked the username in between; for a wrong PIN it is the counted failure.
+No session exists before the PIN checks out, and an unknown or locked username stops after the first trip.
+The Worker runs at the edge nearest each visitor, with no placement: a hint to run next to the database made every request 25 to 40 ms slower on the bench, because forwarding a request there cost more than the D1 trip it shortened.
+Each change is sent as soon as it is saved, with no wait: the sync starts right after the task that saved it, so what one step writes together, such as an exam's answers and submit, goes as one request.
+At most one sync is in flight, and the changes made while one is go together in one follow-up right after it; after a login, the first sync pushes and pulls before anything else is sent.
+The drafts saved while someone works (the open exam's draft, which its clock saves every second, the lab drafts and the ADR drafts) start no sync of their own and go with the next one, so a 90-minute mock costs no request a second.
+A sync also runs when the page hides or comes back, when the connection returns, every 5 minutes while the page is open, on Sync now and on Log out; each of these also carries any draft still waiting.
+After a sync that failed or found no connection and left anything unsent, one retry waits 5 seconds, then 10, 20 and so on, doubling with each failure in a row up to the 5-minute pull.
+While that retry waits, new changes, drafts or not, go with it and never move it, so a failing server is never asked once per change, and the retry still comes on time while an open exam saves its draft every second.
+The triggers above can still send before the retry, and any sync that succeeds clears the retry and its backoff; a failed sync that leaves nothing unsent arms no retry, unless the first pull after a login is still to come.
+Every API call has a time limit of 20 seconds, its answer included, after which it counts as no connection, so a server that takes a request and never answers cannot keep the site waiting for good.
+The biggest answer, a 5,000-event pull of about 1.3 MB of JSON and 200 KB compressed, takes about 1 second on a slow phone network's 1.6 Mbps and 6.5 seconds even uncompressed, so a slow link never runs into the limit.
+That is one Worker request per answer plus one as a session ends, and one for a whole boss or mock when it is submitted, well under the free plan's 100,000 requests a day.
+A pull of several pages joins the log in one step once its last page has arrived, and the cursor moves only then, so nothing ever sees part of the server's log and the log replays once.
+The watermark then moves past the pulled events as well as the pushed ones, short of anything still to send and of the browser's own clock, so a reload never pushes the server's events back to it.
+Right after a login, the app waits for that first pull to succeed before it acts on the log, since an exam settle, the rules stamp or an incident offer made from part of the log would sync to every device.
+Until then the page shows Loading under the top bar, not a Home without the account's log whose Next and hexes would then jump into place.
+Once a try has failed, a line under Loading says the site can't reach the server and is trying again, with Try again, which syncs at once, and Log out, so nobody is stuck on a device they did not mean to use.
+That Log out goes without another try, which could only keep the page waiting, and asks first only when the browser holds changes the server does not have yet.
 A reset or a Replace import resets the account to a new epoch first, so every other device drops its old log instead of uploading it again.
 The admin page (`#/admin`, usernames in `ADMINS`) replays each user's log with `derive` and the memory engine, so it always agrees with the user's own Home and Profile.
+It gets every user and every log in one request, `GET /admin/logs`, which the API answers in one D1 round trip with the admin check inside its statements; one request per user had cost a round trip and a CORS preflight each, in series.
+A site whose logs add up to more than 8,000 events gets them in pages of whole users, so one answer never grows past what a Worker on the free plan can pass on; `GET /admin/users` and `GET /admin/events` stay for pages built before.
 On a screen narrower than its table (42rem, so every phone and a zoomed window), each user is a card instead of a row: their initial, name, level and XP over the nine figures in three columns, so nothing scrolls sideways.
 The PIN is salted and hashed, but 10,000 values cannot resist an offline guess, so the API locks a username for 15 minutes after 5 wrong PINs in a row, and an admin can set a new PIN.
+One statement counts each wrong PIN, so a burst of guesses sent at once all count toward the lock.
 
 - Logging out syncs first, asks before dropping changes that could not reach the server, then clears the local log.
 - A browser holding a log from before accounts adds it to the first account that logs in there.
-- The initial bundle gains only `src/app/session.ts`; the login screen, sync and the admin page load through `import()`.
+- Logging in or creating an account starts the site on the same page, through the same mount as a page load with a stored session, so the page, its scripts and the content index load once.
+- The login screen loads the content index while someone types, so Home can show as soon as the login answers.
+- A page whose site already ran for a session that ended there, such as on a sync the server refused, reloads at the next login instead, since only a reload clears that session's log, sync and timers.
+- Logging out still reloads the page, and the next login starts at Home.
+- The initial bundle gains only `src/app/session.ts` and the sync planner `src/app/sync-plan.ts`, which says at boot whether the first pull is still to come; the login screen, sync and the admin page load through `import()`.
 - The CSP's `connect-src` names the API origin (`api/origin.ts`), and the end-to-end tests run the API's real handler over `node:sqlite` in place of D1.
 
 ## 9 Testing and quality

@@ -12,7 +12,7 @@ export interface Session {
 }
 
 export const SESSION_KEY = 'ccp-session';
-/** A line for the login screen after a reload, such as why the last session ended; read once. */
+/** A line for the login screen, such as why the last session ended; read once. */
 export const NOTICE_KEY = 'ccp-login-notice';
 
 function isSession(x: unknown): x is Session {
@@ -39,12 +39,22 @@ export function avatarLetter(user: string): string {
 /** The logged-in user; the app shows the login screen while it is null. */
 export const session = signal<Session | null>(readSession());
 
+/** Whether this page has shown the study site, which keeps that session's log, sync and timers until a reload. */
+let siteShown = session.value !== null;
+
 /**
- * Stores the session for the page that loads next; the caller reloads. The signal stays as it is, so this page never
- * starts the study site only to have the reload cancel its loads.
+ * Stores the session a login returned and starts the study site for it. On a page that has only shown the login
+ * screen, the site starts in place: App mounts it as a page load with this session stored does, so a login costs no
+ * second load of the page, its scripts and the content index. A page whose site ran for an earlier session, until that
+ * session ended here, still holds that session's log, sync and timers, which only a reload clears; there this starts
+ * nothing and returns false, and the caller reloads.
  */
-export function saveSession(s: Session): void {
+export function startSession(s: Session): boolean {
   localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+  if (siteShown) return false;
+  siteShown = true;
+  session.value = s;
+  return true;
 }
 
 /** Forgets the session in this browser and leaves `notice` for the login screen, which shows it once. */

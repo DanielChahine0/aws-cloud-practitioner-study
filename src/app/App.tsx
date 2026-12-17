@@ -1,5 +1,5 @@
-import { effect } from '@preact/signals';
-import { useEffect, useRef } from 'preact/hooks';
+import { effect, signal } from '@preact/signals';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { ENGINE_VERSION } from '../engine/replay.ts';
 import { KV_KEYS } from '../store/kv.ts';
 import { closeOnBackdrop } from '../ui/backdrop.ts';
@@ -7,6 +7,7 @@ import { startClock } from './clock.ts';
 import { index, loadError, loadIndex } from './content.ts';
 import { examTick, openExam } from './exam-clock.ts';
 import { useKeyboard } from './keyboard.ts';
+import { pageLeaving } from './leaving.ts';
 import { rankUp, watchRanks } from './memory.ts';
 import { events, initStore, kvRecords, progress, saveError, storeReady, writeKv } from './progress.ts';
 import { toHash } from './router.ts';
@@ -16,6 +17,7 @@ import { TabBar } from './screens/TabBar.tsx';
 import { TopBar } from './screens/TopBar.tsx';
 import { session } from './session.ts';
 import { exam, navigate, type Overlay, overlay, route } from './state.ts';
+import { hasSynced, readSyncState } from './sync-plan.ts';
 import { rankUpLine, rulesLine } from './topbar.ts';
 
 // The search palette's, the Help sheet's and the Profile page's code stays out of the initial bundle (spec 2.10); the
@@ -59,14 +61,12 @@ function Site() {
   useEffect(() => {
     loadIndex();
     preloadRunner();
-    void initStore().then(() => {
+    // Decided before the log loads, so a Home without it never shows for a moment first.
+    awaitsPull.value = !hasSynced(readSyncState(), session.peek()?.user ?? '');
+    void initStore(catchUp).then(() => {
       Palette.preload();
       ProfileScreen.preload();
       Help.preload();
-      void import('./sync.ts').then(
-        (m) => m.startSync(),
-        () => undefined,
-      );
     });
     return startClock();
   }, []);
@@ -85,6 +85,119 @@ function Site() {
       <TabBar />
       {overlay.value === 'palette' && <Palette />}
       {overlay.value === 'help' && <Help />}
+    </>
+  );
+}
+
+/**
+ * True when this page load has not synced the account yet, so the store waits for that first pull (`catchUp`) and the
+ * screens show `FirstPull` until then, rather than a Home without the account's log whose Next and hexes then jump.
+ */
+const awaitsPull = signal(false);
+
+type Sync = typeof import('./sync.ts');
+
+/** The sync's code once `catchUp` has loaded it, for `FirstPull`, or `failed` when it could not load. */
+const syncCode = signal<Sync | 'failed' | null>(null);
+
+/**
+ * Starts the sync once the log has loaded. Until this browser's first sync of the account has succeeded, its log lacks
+ * what the server holds, so the store waits for it: nothing settles an exam, stamps the rules or offers an incident
+ * from part of a log, and then has it sync to every device. Once this browser has synced, Home never waits on the API.
+ */
+function catchUp(): Promise<unknown> {
+  const first = import('./sync.ts').then(
+    (m) => {
+      syncCode.value = m;
+      return m.startSync();
+    },
+    () => {
+      // A load the leaving page cut off is no failure to show: the next page loads the sync again.
+      if (!pageLeaving()) syncCode.value = 'failed';
+      // Without its code the first pull cannot come on this page load, so the store waits until a reload.
+      return new Promise<never>(() => undefined);
+    },
+  );
+  return awaitsPull.peek() ? first : Promise.resolve();
+}
+
+/** The line under Loading once the first pull after a login has failed; the sync keeps trying (sync.ts). */
+const PULL_TROUBLE = "Can't reach the server to load your progress. Trying again.";
+
+/**
+ * Loading, while the first pull after a login has not landed. Once a try has failed, a line under it says so, with Try
+ * again, which syncs at once instead of at the next retry, and Log out, so nobody is stuck on a device they did not
+ * mean to use. The line stays through the retries that follow rather than coming and going with each.
+ */
+function FirstPull() {
+  const code = syncCode.value;
+  const sync = typeof code === 'object' ? code : null;
+  const phase = sync?.syncStatus.value.phase;
+  const failed = useRef(false);
+  if (phase === 'offline' || phase === 'error') failed.current = true;
+  const shown = sync !== null && failed.current;
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  // Focus goes to Cancel as the question opens, since logging out from it deletes changes, and back to Log out after.
+  const cancel = useRef<HTMLButtonElement>(null);
+  const logOutButton = useRef<HTMLButtonElement>(null);
+  const asked = useRef(false);
+  useEffect(() => {
+    if (confirm) cancel.current?.focus();
+    else if (asked.current) logOutButton.current?.focus();
+    asked.current = confirm;
+  }, [confirm]);
+  // The pull just failed, so Log out goes without another try first, which could only keep this waiting; changes not on
+  // the server yet ask first, as on Profile.
+  const out = (): void => {
+    setBusy(true);
+    void sync?.logOut(true).then(() => setBusy(false));
+  };
+  const pending = confirm ? (sync?.pendingChanges() ?? 0) : 0;
+  return (
+    <>
+      <p class="muted">Loading</p>
+      {code === 'failed' && <p role="alert">{LAZY_ERROR}</p>}
+      <p class="muted sync-line" role="status">
+        {shown ? PULL_TROUBLE : ''}
+      </p>
+      {shown &&
+        (confirm ? (
+          <div class="import-preview">
+            <p>
+              {pending.toLocaleString('en-US')} {pending === 1 ? 'change has' : 'changes have'} not reached
+              the server yet. Logging out now deletes {pending === 1 ? 'it' : 'them'} from this browser.
+            </p>
+            <p class="sheet-actions">
+              <button class="button" type="button" disabled={busy} onClick={out}>
+                Log out anyway
+              </button>
+              <button ref={cancel} class="link-button" type="button" onClick={() => setConfirm(false)}>
+                Cancel
+              </button>
+            </p>
+          </div>
+        ) : (
+          <p class="sheet-actions">
+            <button
+              class="button button-quiet"
+              type="button"
+              disabled={busy}
+              onClick={() => void sync?.syncNow()}
+            >
+              Try again
+            </button>
+            <button
+              ref={logOutButton}
+              class="button button-quiet"
+              type="button"
+              disabled={busy}
+              onClick={() => ((sync?.pendingChanges() ?? 0) > 0 ? setConfirm(true) : out())}
+            >
+              Log out
+            </button>
+          </p>
+        ))}
     </>
   );
 }
@@ -214,6 +327,8 @@ function RankUp() {
 }
 
 function Body() {
+  // Right after a login, every route waits for the first pull (`catchUp`).
+  if (awaitsPull.value && !storeReady.value) return <FirstPull />;
   const error = loadError.value;
   const idx = index.value;
   if (error !== null) return <p role="alert">{error}</p>;

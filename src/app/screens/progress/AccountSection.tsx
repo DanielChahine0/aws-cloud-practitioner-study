@@ -34,7 +34,7 @@ export function AccountSection() {
         <div class="import-preview">
           <p>
             {plural(pendingChanges(), 'change has', 'changes have')} not reached the server yet. Logging out
-            now deletes them from this browser.
+            now deletes {pendingChanges() === 1 ? 'it' : 'them'} from this browser.
           </p>
           <p class="sheet-actions">
             <button class="button" type="button" disabled={busy} onClick={() => out(true)}>

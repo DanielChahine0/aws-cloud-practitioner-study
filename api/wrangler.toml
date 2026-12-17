@@ -5,6 +5,9 @@ main = "src/index.ts"
 compatibility_date = "2026-06-01"
 workers_dev = true
 
+# No [placement]: a hint to run next to the database (aws:us-east-1) made every request 25 to 40 ms slower on the
+# benchmark copy, because forwarding each request there cost more than the D1 trip it shortened.
+
 [vars]
 # Usernames that may open #/admin, comma-separated.
 ADMINS = "dani"

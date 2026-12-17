@@ -59,7 +59,9 @@ Home reminds you to export once at least 50 events are new and the last export i
 Everyone logs in with a username and a 4-digit PIN before using the site, and Create account makes a new account on the spot.
 Progress still lives in the browser's event log and works offline, and a small API syncs that log to the account, so it follows the user to any device.
 The API is a Cloudflare Worker with one D1 database (`api/`), both on Cloudflare's free plan, so it adds no cost: an account without a payment method cannot be billed, and past the free limits requests fail rather than charge.
-A sync runs a few seconds after each change, when the page hides or comes back, when the connection returns, and every 5 minutes; Profile shows its state under Account, with Sync now and Log out.
+A sync runs as soon as a change is saved, when the page hides or comes back, when the connection returns, and every 5 minutes; Profile shows its state under Account, with Sync now and Log out.
+A draft saved while you work, such as an open exam's, goes with the next sync rather than starting one.
+After a failed sync, one retry follows 5 seconds later, waiting twice as long after each further failure, up to 5 minutes; changes made meanwhile go with it.
 Log out syncs first, then clears the local log, so the next person on that browser starts from their own account.
 The first login in a browser that already holds progress, from before accounts, adds that progress to the account.
 Reset and Replace import change the account on every device, so they need a connection.

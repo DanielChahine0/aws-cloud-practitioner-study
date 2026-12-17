@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useTitle } from '../../ui/useTitle.ts';
+import { loadIndexAhead } from '../content.ts';
 import { type Entry, enter } from '../login.ts';
 import { NOTICE_KEY } from '../session.ts';
 import { readSyncState } from '../sync-plan.ts';
@@ -25,18 +26,29 @@ export function Login() {
   const first = useRef<HTMLInputElement>(null);
   const pinField = useRef<HTMLInputElement>(null);
 
+  // The tab gets back the title it had before this screen as the screen goes, so a site starting in place after the
+  // login shows the page's own title until its first screen sets one, as on a page load.
+  useEffect(() => {
+    const before = document.title;
+    return () => {
+      document.title = before;
+    };
+  }, []);
   useTitle('Log in');
   useEffect(() => {
     // A filled-in username starts the cursor on the PIN.
     (first.current?.value === '' ? first : pinField).current?.focus();
   }, []);
+  // Home cannot show before the content index has loaded, so it loads while someone types.
+  useEffect(loadIndexAhead, []);
 
   const go = (entry: Entry): void => {
     if (busy !== null) return;
     setBusy(entry);
     setError(null);
     void enter(entry, username, pin).then((problem) => {
-      // On success the page reloads; anything returned is a problem to show.
+      // On success the site takes this screen's place, or the page reloads; only a problem comes back to show.
+      if (problem === null) return;
       setBusy(null);
       setError(problem);
     });

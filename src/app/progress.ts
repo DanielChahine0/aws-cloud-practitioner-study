@@ -53,8 +53,11 @@ const failed = (): void => {
   saveError.value = SAVE_ERROR;
 };
 
-/** Opens the database, migrates and loads the log and kv; on failure the app keeps working with an in-memory log. */
-export async function initStore(): Promise<void> {
+/**
+ * Opens the database, migrates and loads the log and kv; on failure the app keeps working with an in-memory log.
+ * Then it runs `catchUp`, which may bring in what the server holds, and the store is ready once that has settled.
+ */
+export async function initStore(catchUp: () => Promise<unknown> = () => Promise.resolve()): Promise<void> {
   if (started) return;
   started = true;
   try {
@@ -66,6 +69,11 @@ export async function initStore(): Promise<void> {
   } catch {
     db = null;
     failed();
+  }
+  try {
+    await catchUp();
+  } catch {
+    // Nothing came in: the log stays as loaded.
   } finally {
     storeReady.value = true;
   }

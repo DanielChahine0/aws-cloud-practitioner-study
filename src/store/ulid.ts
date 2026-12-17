@@ -8,7 +8,8 @@
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const TIME_LEN = 10;
 
-function encodeTime(now: number): string {
+/** The 10 time characters of a ULID made at `now`: an id made earlier sorts before them, one made since after. */
+export function encodeTime(now: number): string {
   let rest = now;
   let out = '';
   for (let i = 0; i < TIME_LEN; i++) {

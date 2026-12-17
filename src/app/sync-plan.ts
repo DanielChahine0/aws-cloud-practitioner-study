@@ -1,12 +1,13 @@
 /**
  * What a sync sends: pure planning over the event log and kv, plus the sync state this browser keeps in localStorage.
- * Events are ULIDs, so the ones recorded since the last push sort after `pushedThrough`; a log that the server counts
+ * Events are ULIDs, so the ones recorded since the last sync sort after `pushedThrough`; a log that the server counts
  * differently is pushed whole once (`full`), which catches events that sort earlier, such as Already done's or a
  * merged backup's.
  */
 import type { KvItem } from '../../api/src/protocol.ts';
 import type { StudyEvent } from '../../schemas/events.ts';
 import { KV_KEYS, type KvRecords } from '../store/kv.ts';
+import { encodeTime } from '../store/ulid.ts';
 
 export const SYNC_KEY = 'ccp-sync';
 
@@ -17,9 +18,9 @@ export interface SyncState {
   epoch: number;
   /** The server row this browser has pulled through. */
   cursor: number;
-  /** The highest event id pushed. */
+  /** An event id such that every event up to it is on the server: pushed, or pulled from it. */
   pushedThrough: string;
-  /** The newest `updatedAt` among the kv records pushed. */
+  /** An `updatedAt` such that every kv record up to it is on the server, as `pushedThrough` for events. */
   kvPushedAt: string;
   /** Push the whole log and kv and pull from the start, once. */
   full: boolean;
@@ -94,6 +95,58 @@ export function kvToPush(
     if (state.full || record.updatedAt > state.kvPushedAt) out[key] = record;
   }
   return out;
+}
+
+/**
+ * Where `pushedThrough` can move once `known` holds what this page load pushed and pulled: to the newest event such
+ * that every event up to it is on the server, short of the oldest one still to push. Events pulled from the server
+ * count, so a reload never pushes them back. It stays before `now`, so whatever this browser records next sorts after
+ * it; an event from a device whose clock runs ahead stays above it, and is at most pushed back once after a reload.
+ */
+export function pushedWatermark(
+  events: readonly StudyEvent[],
+  state: SyncState,
+  known: ReadonlySet<string>,
+  now: Date,
+): string {
+  const next = eventsToPush(events, state, known)[0]?.id;
+  const cap = encodeTime(now.getTime());
+  let top = state.pushedThrough;
+  for (const e of events) {
+    if (e.id > top && e.id < cap && (next === undefined || e.id < next)) top = e.id;
+  }
+  return top;
+}
+
+/**
+ * Where `kvPushedAt` can move once `known` holds the kv versions this page load pushed and pulled, by the same rule as
+ * `pushedWatermark`: to the newest `updatedAt` with every record up to it on the server, short of the oldest record
+ * still to push, and before `now`.
+ */
+export function kvWatermark(
+  kv: Readonly<KvRecords>,
+  state: SyncState,
+  known: ReadonlyMap<string, string>,
+  now: Date,
+): string {
+  const next = Object.values(kvToPush(kv, state, known))
+    .map((record) => record.updatedAt)
+    .sort()[0];
+  const cap = now.toISOString();
+  let top = state.kvPushedAt;
+  for (const [key, { updatedAt }] of Object.entries(kv)) {
+    if (LOCAL_ONLY_KV.has(key) || updatedAt <= top || updatedAt >= cap) continue;
+    if (next === undefined || updatedAt < next) top = updatedAt;
+  }
+  return top;
+}
+
+/**
+ * True once this browser has finished a sync of `user`'s account since logging in. Until then its log lacks what the
+ * server holds, so the app waits for that first pull instead of acting on part of the log.
+ */
+export function hasSynced(state: SyncState | null, user: string): boolean {
+  return state !== null && state.user === user && state.lastSyncAt !== null;
 }
 
 /** `list` in runs of at most `size`; an empty list is one empty run, so a sync with nothing to push still pulls. */

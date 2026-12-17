@@ -1,6 +1,6 @@
 import { signal } from '@preact/signals';
 import type { ProjectChunk } from '../../schemas/project-view.ts';
-import { index } from './content.ts';
+import { fetchContent, index } from './content.ts';
 
 // The capstone chunk's loader lives apart from the eager `content.ts`, so only the lazy screens that ask for the
 // chunk ship it: the Project screen and the module page's Capstone row.
@@ -20,11 +20,7 @@ export function ensureProject(): Promise<ProjectChunk | null> {
   const name = index.value?.project ?? null;
   if (name === null) return Promise.resolve(null);
   if (projectLoad !== null) return projectLoad;
-  const load = fetch(name)
-    .then((response) => {
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return response.json() as Promise<ProjectChunk>;
-    })
+  const load = fetchContent<ProjectChunk>(name)
     .then((chunk) => {
       project.value = chunk;
       return chunk;

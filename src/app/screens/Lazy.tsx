@@ -1,5 +1,6 @@
 import type { ComponentType } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { pageLeaving } from '../leaving.ts';
 
 /** The line a lazy screen shows when its code cannot load, which offline means the service worker lacks it. */
 export const LAZY_ERROR = 'This screen could not load. Check your connection and reload.';
@@ -48,7 +49,8 @@ export function lazyLoader<T>(load: () => Promise<T>): LazyLoader<T> {
           if (live) settled(false);
         },
         () => {
-          if (live) settled(true);
+          // A load the leaving page cut off is no failure to show: the next page loads the screen again.
+          if (live && !pageLeaving()) settled(true);
         },
       );
       return () => {

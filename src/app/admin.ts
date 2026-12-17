@@ -2,8 +2,8 @@
  * The admin page's numbers: each user's progress, replayed from their event log with the same engine that drives
  * their own Home and Profile, so the two always agree.
  */
-import type { AdminUser } from '../../api/src/protocol.ts';
-import type { StudyEvent } from '../../schemas/events.ts';
+import type { AdminLogs, AdminUser } from '../../api/src/protocol.ts';
+import { StudyEvent } from '../../schemas/events.ts';
 import { studyDayAt } from '../engine/day.ts';
 import { level } from '../engine/level.ts';
 import { bossPassMark, deriveMemory, type MemoryContent } from '../engine/memory.ts';
@@ -11,6 +11,7 @@ import { firstAttempts } from '../engine/mock.ts';
 import { type Readiness, readiness } from '../engine/readiness.ts';
 import { type ContentRefs, derive, examsOf } from '../engine/replay.ts';
 import { streakOf } from '../engine/streak.ts';
+import type { ApiResult } from './api.ts';
 import { shortDate } from './dates.ts';
 
 export interface UserSummary {
@@ -68,6 +69,39 @@ export function summarize(user: AdminUser, events: readonly StudyEvent[], ctx: S
     readiness: readiness({ memory: m, content: ctx.content, attempts, now: ctx.now, tz: ctx.tz }),
     bestMock: attempts.length === 0 ? null : Math.max(...attempts.map((a) => a.percent)),
   };
+}
+
+/** The rows of one page of `GET /admin/logs`, in its order; events that do not match the schema are left out. */
+export function summarizePage(page: AdminLogs, ctx: SummaryContext): UserSummary[] {
+  return page.users.map((user, i) => {
+    const events: StudyEvent[] = [];
+    for (const raw of page.logs[i] ?? []) {
+      const parsed = StudyEvent.safeParse(raw);
+      if (parsed.success) events.push(parsed.data);
+    }
+    return summarize(user, events, ctx);
+  });
+}
+
+type ApiFailure = Extract<ApiResult<unknown>, { ok: false }>;
+
+/**
+ * Every user's row, from `GET /admin/logs` through `get`: one request, and another per page only when the logs
+ * outgrow one (`ADMIN_PAGE_EVENTS`). The first answer that is not OK stops it and is returned.
+ */
+export async function loadSummaries(
+  get: (path: string) => Promise<ApiResult<AdminLogs>>,
+  ctx: SummaryContext,
+): Promise<{ ok: true; rows: UserSummary[] } | ApiFailure> {
+  const rows: UserSummary[] = [];
+  let after: string | null = null;
+  do {
+    const page = await get(after === null ? '/admin/logs' : `/admin/logs?after=${encodeURIComponent(after)}`);
+    if (!page.ok) return page;
+    rows.push(...summarizePage(page.data, ctx));
+    after = page.data.next;
+  } while (after !== null);
+  return { ok: true, rows };
 }
 
 /** `4 users · 3 studied in the last 7 days`. */

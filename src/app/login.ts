@@ -3,7 +3,8 @@ import { PIN, type SessionReply, USERNAME } from '../../api/src/protocol.ts';
 import { openDb } from '../store/idb.ts';
 import { replaceStores } from '../store/replace.ts';
 import { api } from './api.ts';
-import { NOTICE_KEY, saveSession } from './session.ts';
+import { now } from './clock.ts';
+import { NOTICE_KEY, startSession } from './session.ts';
 import { freshSyncState, readSyncState, writeSyncState } from './sync-plan.ts';
 
 export type Entry = 'login' | 'signup';
@@ -26,10 +27,11 @@ async function emptyLocalLog(): Promise<void> {
 }
 
 /**
- * Logs in or signs up, then reloads into the app; returns the line to show when that failed.
+ * Logs in or signs up, then starts the study site in place of the login screen (or reloads into it, see
+ * `startSession`); returns the line to show when that failed.
  * A browser that has never synced keeps the progress it holds, which the first sync adds to the account, so a log
  * from before accounts carries over. A browser holding another user's log, or this user's from before a reset, drops
- * it first.
+ * it first, before the site loads the log.
  */
 export async function enter(entry: Entry, username: string, pin: string): Promise<string | null> {
   const problem = entryProblem(username, pin);
@@ -50,8 +52,11 @@ export async function enter(entry: Entry, username: string, pin: string): Promis
     }
     writeSyncState(freshSyncState(user, epoch));
   }
-  saveSession({ user, token, admin });
   sessionStorage.removeItem(NOTICE_KEY);
-  location.reload();
+  // The login screen may have been open for hours, and scrolled: the site starts at this moment and at the top of the
+  // page, as a page load does.
+  now.value = new Date();
+  window.scrollTo(0, 0);
+  if (!startSession({ user, token, admin })) location.reload();
   return null;
 }

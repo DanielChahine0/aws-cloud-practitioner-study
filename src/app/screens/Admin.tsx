@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'preact/hooks';
-import type { AdminUser } from '../../../api/src/protocol.ts';
+import type { AdminLogs } from '../../../api/src/protocol.ts';
 import type { ContentIndex } from '../../../schemas/chunks.ts';
-import { StudyEvent } from '../../../schemas/events.ts';
 import { studyDay, tzOffset } from '../../engine/day.ts';
 import { Breadcrumbs } from '../../ui/Breadcrumbs.tsx';
 import { useTitle } from '../../ui/useTitle.ts';
-import { summarize, type Totals, type UserCells, type UserSummary, userCells, usersLine } from '../admin.ts';
+import {
+  loadSummaries,
+  type Totals,
+  type UserCells,
+  type UserSummary,
+  userCells,
+  usersLine,
+} from '../admin.ts';
 import { api } from '../api.ts';
 import { entryProblem } from '../login.ts';
 import { memoryContent } from '../memory.ts';
@@ -33,24 +39,18 @@ async function loadRows(token: string): Promise<Load> {
   const refs = contentRefs.value;
   const content = memoryContent.value;
   if (refs === null || content === null) return { step: 'loading' };
-  const users = await api<AdminUser[]>('GET', '/admin/users', { token });
-  if (!users.ok) {
-    if (users.status === 401) endSession(SESSION_ENDED);
-    return { step: 'error', message: users.error };
-  }
   const now = new Date();
-  const rows: UserSummary[] = [];
-  for (const user of users.data) {
-    const log = await api<unknown[]>('GET', `/admin/events?user=${encodeURIComponent(user.name)}`, { token });
-    if (!log.ok) return { step: 'error', message: log.error };
-    const events: StudyEvent[] = [];
-    for (const raw of log.data) {
-      const parsed = StudyEvent.safeParse(raw);
-      if (parsed.success) events.push(parsed.data);
-    }
-    rows.push(summarize(user, events, { refs, content, now, tz: tzOffset(now) }));
+  const res = await loadSummaries((path) => api<AdminLogs>('GET', path, { token }), {
+    refs,
+    content,
+    now,
+    tz: tzOffset(now),
+  });
+  if (!res.ok) {
+    if (res.status === 401) endSession(SESSION_ENDED);
+    return { step: 'error', message: res.error };
   }
-  return { step: 'done', rows };
+  return { step: 'done', rows: res.rows };
 }
 
 /** The admin page (`#/admin`): who the users are and how far each has got. */
