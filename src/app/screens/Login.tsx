@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useTitle } from '../../ui/useTitle.ts';
 import { loadIndexAhead } from '../content.ts';
 import { type Entry, enter } from '../login.ts';
@@ -35,8 +35,9 @@ export function Login() {
     };
   }, []);
   useTitle('Log in');
-  useEffect(() => {
-    // A filled-in username starts the cursor on the PIN.
+  // A filled-in username starts the cursor on the PIN. It is placed as the screen is drawn, not a frame later as an
+  // effect would, so on a slow device it never moves out of a field someone has already started typing in.
+  useLayoutEffect(() => {
     (first.current?.value === '' ? first : pinField).current?.focus();
   }, []);
   // Home cannot show before the content index has loaded, so it loads while someone types.
